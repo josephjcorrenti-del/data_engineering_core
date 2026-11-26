@@ -15,7 +15,7 @@
 - [x] Establish certification tracking.
 - [x] Establish README.
 - [x] Establish Git ignore rules.
-- [ ] Establish Python virtual environment.
+- [x] Establish Python virtual environment.
 - [ ] Establish Python packaging.
 - [ ] Establish automated testing.
 - [ ] Verify GitHub authentication.
