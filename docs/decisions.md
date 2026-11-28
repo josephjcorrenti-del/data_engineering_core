@@ -160,3 +160,31 @@ by the consuming project.
 
 The core shall provide auditing mechanisms without
 requiring persistent audit records for every operation.
+
+## 012 - SQL-First Data Processing
+
+Spark SQL shall be the preferred interface for reading, writing, transforming and modifying data.
+
+Reading, manipulation and writing shall be separate logical responsibilities.
+
+Domain-specific transformation SQL shall reside in standalone SQL files under source control.
+
+JSON configuration shall define named input locations, ordered manipulation steps and named output locations.
+
+Manipulation steps shall reference logical datasets rather than physical storage locations.
+
+Each manipulation step may expose a named intermediate dataset for use by subsequent steps.
+
+Manipulation shall not require intermediate data persistence.
+
+Persistence shall be controlled independently of transformation logic.
+
+The core shall provide reusable mechanisms for configuration loading, validation, data access, SQL execution, persistence, logging and optional operational auditing.
+
+Multiple inputs, manipulation steps and outputs shall be supported by the configuration model.
+
+Python and the DataFrame API may be used where SQL is insufficient or where programmatic operations provide a demonstrated advantage.
+
+Unnecessary intermediate computation and persistence shall be avoided.
+
+The exact configuration schema and execution interfaces shall be established through practical validation before implementation.
