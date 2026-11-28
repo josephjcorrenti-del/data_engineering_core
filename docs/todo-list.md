@@ -16,7 +16,7 @@
 - [x] Establish README.
 - [x] Establish Git ignore rules.
 - [x] Establish Python virtual environment.
-- [ ] Establish Python packaging.
+- [x] Establish Python packaging.
 - [ ] Establish automated testing framework.
 - [ ] Verify GitHub authentication.
 - [ ] Create remote Git repository.
