@@ -19,7 +19,7 @@
 - [x] Establish Python packaging.
 - [x] Establish automated testing framework.
 - [x] Verify GitHub authentication.
-- [ ] Create remote Git repository.
+- [x] Create remote Git repository.
 - [ ] Establish continuous integration.
 - [x] Establish Databricks environment.
 - [ ] Verify local-to-Databricks development workflow.
