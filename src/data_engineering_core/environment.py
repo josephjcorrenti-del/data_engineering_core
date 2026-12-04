@@ -1,6 +1,7 @@
 """Reusable environment selection functionality."""
 
 from collections.abc import Collection
+from pathlib import Path
 
 
 def resolve_environment(
@@ -16,3 +17,31 @@ def resolve_environment(
         raise ValueError(f"Unknown environment: {environment}")
 
     return environment
+
+
+def resolve_environment_config(
+    environment: str | None,
+    config_directory: str | Path,
+) -> Path:
+    """Resolve the configuration file for a selected environment."""
+
+    directory = Path(config_directory).resolve()
+
+    if not directory.is_dir():
+        raise FileNotFoundError(
+            f"Environment configuration directory not found: {directory}"
+        )
+
+    available_configs = {
+        path.stem: path
+        for path in directory.glob("*.json")
+        if path.is_file()
+        and path.resolve().parent == directory
+    }
+
+    selected = resolve_environment(
+        environment,
+        available_configs.keys(),
+    )
+
+    return available_configs[selected].resolve()
