@@ -188,3 +188,59 @@ Python and the DataFrame API may be used where SQL is insufficient or where prog
 Unnecessary intermediate computation and persistence shall be avoided.
 
 The exact configuration schema and execution interfaces shall be established through practical validation before implementation.
+
+## 013 - Automated Testing Standards
+
+Automated tests shall be developed alongside implementation.
+
+Tests shall verify public interfaces, expected behavior, failure conditions and relevant edge cases.
+
+Related tests shall be logically grouped by the functionality being tested.
+
+Test cases shall favor explicit, descriptive names and readability over minimizing source code length.
+
+Duplicated test setup shall be reduced through reusable fixtures or helper functions where doing so improves maintainability.
+
+Distinct test scenarios shall not be removed solely because they exercise similar implementation paths.
+
+Public interfaces shall be tested independently of their internal implementation relationships.
+
+Parameterized tests may be used where they improve readability without obscuring the behavior being verified.
+
+Tests shall remain independently executable and shall not unnecessarily depend on execution order or shared mutable state.
+
+External infrastructure shall not be required for unit tests unless the functionality being tested specifically requires integration with that infrastructure.
+
+Test execution performance shall be optimized in response to demonstrated requirements rather than speculative concerns.
+
+Existing automated tests shall pass before implementation changes are considered complete.
+
+## 014 - Environment Configuration
+
+Environment configuration shall be logically separate from pipeline configuration.
+
+Environment configuration shall determine where processing occurs.
+
+Pipeline configuration shall determine what processing occurs.
+
+Execution environments shall be explicitly selected by the consuming application.
+
+The core shall not automatically select a production environment.
+
+Missing or unknown environment selections shall be rejected.
+
+Environment names and project-specific configuration values shall be defined by the consuming project.
+
+The core shall provide reusable mechanisms for environment selection and configuration resolution.
+
+JSON shall be the initial configuration format.
+
+Configuration files shall be resolved within explicitly designated configuration directories.
+
+Configuration resolution shall not permit access to files outside the designated configuration directory.
+
+Environment-specific infrastructure values shall not be hardcoded into reusable processing logic.
+
+Credentials and secrets shall not be stored in source-controlled configuration files.
+
+Environment configuration shall be developed incrementally in response to demonstrated requirements.
