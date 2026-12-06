@@ -26,43 +26,98 @@
 
 ## Phase 1 - Minimum Viable Core
 
+### Development Standards
+
+- [ ] Establish cross-platform continuous integration.
+  - [ ] Standardize source encoding and line endings.
+  - [ ] Verify Linux compatibility.
+  - [ ] Verify Windows compatibility.
+  - [ ] Verify macOS compatibility.
+- [ ] Establish standard source file header templates.
+- [ ] Apply commenting standards to existing source files.
+- [ ] Document cross-platform development setup.
+
 ### Configuration and Environment
 
 - [x] Establish environment configuration.
 - [ ] Define initial JSON pipeline configuration schema.
+- [ ] Define project configuration schema.
+- [ ] Extend environment configuration schema.
+- [ ] Establish configuration precedence.
 - [ ] Implement configuration loading.
 - [ ] Implement configuration validation.
-- [ ] Resolve repository-relative SQL file locations.
+- [ ] Verify configuration through automated tests.
+
+### Pipeline Identification
+
+- [ ] Define execution metadata schema.
+- [ ] Establish pipeline identification.
+- [ ] Generate execution identifiers.
+- [ ] Establish correlation identifiers.
+- [ ] Establish UTC execution timestamps.
+- [ ] Capture core package version.
+- [ ] Support optional Git commit identifiers.
+- [ ] Verify execution metadata through automated tests.
 
 ### Application Logging
 
 - [ ] Establish application logging.
   - [ ] Define logging configuration.
-  - [ ] Support human-readable log formatting.
+  - [ ] Establish named loggers.
   - [ ] Support structured JSON log formatting.
-  - [ ] Establish execution correlation identifiers.
-  - [ ] Verify logging configuration through automated tests.
+  - [ ] Establish default INFO level.
+  - [ ] Establish console logging.
+  - [ ] Support configurable persistent logging.
+  - [ ] Establish log filename and location resolution.
+  - [ ] Include execution and correlation identifiers.
+  - [ ] Capture operation durations.
+  - [ ] Support exception logging.
+  - [ ] Verify logging through automated tests.
+
+### Error Handling
+
+- [ ] Define standard JSON error schema.
+- [ ] Establish error filename and location resolution.
+- [ ] Implement reusable error reporting.
+- [ ] Preserve original exceptions.
+- [ ] Handle secondary error reporting failures.
+- [ ] Verify error handling through automated tests.
+
+### Operational Auditing
+
+- [ ] Define operational audit schema.
+- [ ] Establish default auditing configuration.
+- [ ] Support project, pipeline, operation and execution overrides.
+- [ ] Implement automatic record counts.
+- [ ] Evaluate native Spark and Delta metric collection.
+  - [ ] Evaluate Spark Observation.
+  - [ ] Evaluate Delta operation metrics.
+  - [ ] Evaluate Spark execution metrics.
+- [ ] Implement explicit aggregation fallback.
+- [ ] Establish configurable audit persistence.
+- [ ] Establish audit failure behavior.
+- [ ] Verify audit functionality through automated tests.
+
+### Source Provenance
+
+- [ ] Define standard JSON provenance schema.
+- [ ] Implement reusable checksum functionality.
+- [ ] Support UTC acquisition timestamps.
+- [ ] Establish provenance location resolution.
+- [ ] Verify provenance functionality through automated tests.
 
 ### Data Access
 
-- [ ] Define initial data access interfaces.
+- [ ] Define initial data access interface.
 - [ ] Implement basic read functionality.
-  - [ ] Support reading files using Spark SQL.
-  - [ ] Support reading catalog tables using Spark SQL.
-  - [ ] Support named temporary input datasets.
-  - [ ] Support multiple input datasets.
+  - [ ] Support reading files.
+  - [ ] Support reading catalog tables.
+  - [ ] Support named input datasets.
+  - [ ] Support native Spark parameters and options.
+  - [ ] Integrate application logging.
+  - [ ] Integrate operational auditing.
+  - [ ] Integrate error handling.
   - [ ] Verify read functionality through automated tests.
-
-### Data Manipulation
-
-- [ ] Define initial manipulation interface.
-- [ ] Implement basic SQL manipulation functionality.
-  - [ ] Load standalone SQL files.
-  - [ ] Execute SQL transformations.
-  - [ ] Expose named intermediate datasets.
-  - [ ] Support ordered manipulation steps.
-  - [ ] Avoid unnecessary intermediate persistence.
-  - [ ] Verify manipulation functionality through automated tests.
 
 ### Data Persistence
 
@@ -70,16 +125,24 @@
 - [ ] Implement basic write functionality.
   - [ ] Support writing named datasets to files.
   - [ ] Support writing named datasets to managed Delta tables.
-  - [ ] Support multiple output datasets.
+  - [ ] Support native Spark parameters and options.
+  - [ ] Establish default overwrite behavior.
+  - [ ] Protect existing destination schemas.
   - [ ] Separate persistence from manipulation logic.
+  - [ ] Integrate application logging.
+  - [ ] Integrate operational auditing.
+  - [ ] Integrate error handling.
   - [ ] Verify write functionality through automated tests.
 
 ### Pipeline Execution
 
 - [ ] Define initial pipeline execution interface.
-- [ ] Coordinate reading, manipulation and writing.
+- [ ] Coordinate reading and writing.
+- [ ] Support independent processing stages.
 - [ ] Establish execution logging.
-- [ ] Establish error handling.
+- [ ] Establish execution status tracking.
+- [ ] Establish execution metadata reporting.
+- [ ] Establish failure propagation.
 - [ ] Establish temporary dataset lifecycle.
 - [ ] Verify JSON-driven pipeline execution.
 - [ ] Verify pipeline execution through automated tests.
@@ -87,27 +150,83 @@
 ### Integration and Distribution
 
 - [ ] Verify execution in Databricks.
+- [ ] Verify native Spark parameter and option handling.
+- [ ] Verify independent read execution.
+- [ ] Verify read-to-write execution.
+- [ ] Verify operational logging.
+- [ ] Verify audit metric accuracy.
+- [ ] Verify audit failure behavior.
+- [ ] Verify error reporting.
+- [ ] Verify source provenance functionality.
+- [ ] Package core for consumption by a domain project.
+- [ ] Verify consumption by pigeon_research.
+- [ ] Verify initial Bronze ingestion in pigeon_research.
+
+## Phase 2 - Core Expansion
+
+### Data Manipulation
+
+- [ ] Resolve repository-relative SQL file locations.
+- [ ] Define initial manipulation interface.
+- [ ] Implement basic SQL manipulation functionality.
+  - [ ] Load standalone SQL files.
+  - [ ] Execute SQL transformations.
+  - [ ] Expose named intermediate datasets.
+  - [ ] Support ordered manipulation steps.
+  - [ ] Avoid unnecessary intermediate persistence.
+  - [ ] Integrate application logging.
+  - [ ] Integrate operational auditing.
+  - [ ] Integrate error handling.
+  - [ ] Verify manipulation functionality through automated tests.
+
+### Pipeline Expansion
+
+- [ ] Support multiple input datasets.
+- [ ] Support multiple output datasets.
+- [ ] Coordinate reading, manipulation and writing.
+- [ ] Support manipulation without persistence.
+- [ ] Support SQL-generated datasets without input reads.
+- [ ] Support writing caller-provided datasets.
+- [ ] Support configurable native write modes.
+- [ ] Verify partial failure behavior.
+- [ ] Verify expanded pipeline execution through automated tests.
+
+### Audit Expansion
+
+- [ ] Support configurable SQL audit expressions.
+- [ ] Support multiple metrics within a single aggregation.
+- [ ] Distinguish submitted and actual written record counts.
+- [ ] Support configurable destination verification.
+- [ ] Verify audit metric precision.
+- [ ] Verify audit behavior across supported write modes.
+- [ ] Verify audit collection performance.
+
+### Data Quality
+
+- [ ] Define standard JSON data quality configuration schema.
+- [ ] Establish reusable data quality reporting.
+- [ ] Integrate data quality with standard error reporting.
+- [ ] Verify data quality functionality through automated tests.
+
+### Integration
+
 - [ ] Verify multiple-input pipeline execution.
 - [ ] Verify sequential SQL manipulation.
 - [ ] Verify independent output persistence.
 - [ ] Verify multiple-output pipeline execution.
-- [ ] Package core for consumption by a domain project.
-- [ ] Verify consumption by pigeon_research.
+- [ ] Verify partial pipeline execution.
+- [ ] Verify partial failure reporting.
+- [ ] Verify expanded auditing functionality.
+- [ ] Verify expanded core consumption by pigeon_research.
 
 ## Backlog
 
 - [ ] Data modification operations.
 - [ ] Incremental ingestion.
 - [ ] Delta merge operations.
-- [ ] Schema validation.
-- [ ] Schema evolution.
-- [ ] Ingestion metadata.
+- [ ] Expanded schema validation.
+- [ ] Explicit schema evolution.
 - [ ] Additional input and output types.
-- [ ] Pipeline auditing.
-  - [ ] Define operational audit schemas.
-  - [ ] Implement configurable audit persistence.
-  - [ ] Establish operation metrics.
-  - [ ] Verify audit failure behavior.
 - [ ] Platform monitoring integration.
 - [ ] Deployment automation.
 - [ ] Performance optimization.
