@@ -29,8 +29,8 @@
 ### Development Standards
 
 - [ ] Establish cross-platform continuous integration.
-  - [ ] Standardize source encoding and line endings.
-  - [ ] Verify Linux compatibility.
+  - [x] Standardize source encoding and line endings.
+  - [x] Verify Linux compatibility.
   - [ ] Verify Windows compatibility.
   - [ ] Verify macOS compatibility.
 - [ ] Establish standard source file header templates.
