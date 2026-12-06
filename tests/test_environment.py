@@ -1,3 +1,11 @@
+########################################################################
+#
+# Author:              jcorrenti
+# Initialization Date: 20261203
+# Description:         Tests for environment configuration functionality.
+#
+########################################################################
+
 """Tests for environment selection and configuration resolution."""
 
 import pytest

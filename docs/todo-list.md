@@ -33,8 +33,8 @@
   - [x] Verify Linux compatibility.
   - [ ] Verify Windows compatibility.
   - [ ] Verify macOS compatibility.
-- [ ] Establish standard source file header templates.
-- [ ] Apply commenting standards to existing source files.
+- [x] Establish standard source file header templates.
+- [x] Apply commenting standards to existing source files.
 - [ ] Document cross-platform development setup.
 
 ### Configuration and Environment

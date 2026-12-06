@@ -1,3 +1,11 @@
+########################################################################
+#
+# Author:              jcorrenti
+# Initialization Date: 20261203
+# Description:         Reusable environment configuration functionality.
+#
+########################################################################
+
 """Reusable environment selection functionality."""
 
 from collections.abc import Collection

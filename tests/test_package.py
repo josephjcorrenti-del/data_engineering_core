@@ -1,3 +1,11 @@
+########################################################################
+#
+# Author:              jcorrenti
+# Initialization Date: 20261129
+# Description:         Tests for package installation and metadata.
+#
+########################################################################
+
 from importlib.metadata import version
 
 
