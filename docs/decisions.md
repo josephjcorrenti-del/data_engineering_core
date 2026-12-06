@@ -1,9 +1,9 @@
-# Architectural Decisions
+# Data Engineering Core - Architectural Decisions
 
 ## 001 - Project Purpose
 
-The data_engineering_core project provides reusable data
-engineering functionality across independent domain projects.
+The data_engineering_core project provides reusable data engineering
+functionality across independent domain projects.
 
 Core responsibilities include:
 
@@ -11,80 +11,80 @@ Core responsibilities include:
 - Writing data.
 - Modifying persisted data.
 - Environment management.
-- Configuration loading.
-- Generic data validation.
+- Configuration loading and validation.
+- Pipeline execution and coordination.
+- Generic data validation mechanisms.
 - Operational logging and auditing.
+- Execution metadata management.
+- Standardized error reporting.
+- Source provenance contracts and utilities.
 
 The core shall not contain domain-specific business logic.
 
 ## 002 - Technology-Independent Naming
 
-Repository and package names shall describe functional
-responsibilities rather than technologies or vendors.
-
-Platform-specific implementations shall reside below
-the core package boundary.
-
-Additional platform abstractions shall not be introduced
-without a demonstrated requirement.
+- Repository and package names shall describe functional
+  responsibilities rather than technologies or vendors.
+- Platform-specific implementations shall reside below
+  the core package boundary.
+- Additional platform abstractions shall not be introduced
+  without a demonstrated requirement.
 
 ## 003 - Execution Platform
 
-Databricks is the initial supported execution platform.
-
-Python, PySpark and SQL are the primary implementation
-languages and processing interfaces.
-
-Delta Lake is the primary structured storage format.
-
-Unity Catalog is the primary catalog and governance system.
+- Databricks shall be the initial supported execution platform.
+- Python, PySpark and SQL shall be the primary implementation
+  languages and processing interfaces.
+- Delta Lake shall be the primary structured storage format.
+- Unity Catalog shall be the primary catalog and governance system.
 
 ## 004 - Cloud Portability
 
-The project shall remain cloud-agnostic where practical.
-
-Cloud-specific storage paths, credentials and infrastructure
-configuration shall not be hardcoded into reusable logic.
-
-Supporting additional execution platforms is not an
-immediate requirement.
+- The project shall remain cloud-agnostic where practical.
+- Cloud-specific storage paths, credentials and infrastructure
+  configuration shall not be hardcoded into reusable logic.
+- Supporting additional execution platforms is not an
+  immediate requirement.
 
 ## 005 - Repository Boundaries
 
-The core shall not depend on any consuming domain project.
-
-Domain projects shall consume the core through defined
-and documented interfaces.
-
-Project-specific schemas, business keys, transformations
-and configuration values belong to the domain project.
+- The core shall not depend on any consuming domain project.
+- Domain projects shall consume the core through defined
+  and documented interfaces.
+- Project-specific schemas, business keys, transformations
+  and configuration values shall belong to the consuming project.
+- Operational analysis, reporting, dashboards and visualization
+  shall remain outside the core.
+- The core shall define reusable operational metadata contracts
+  without imposing project-specific reporting requirements.
+- Physical storage locations, retention policies and domain-specific
+  data quality requirements shall be defined by the consuming project.
 
 ## 006 - Development and Version Control
 
-Git is the source of truth for code and documentation.
-
-Local development shall use isolated Python environments.
-
-Python packaging shall use pyproject.toml.
-
-Reusable functionality shall reside in importable modules
-rather than being implemented exclusively in notebooks.
-
-Databricks shall provide the primary execution and
-integration testing environment.
+- Git shall be the source of truth for code and documentation.
+- Local development shall use isolated Python environments.
+- Python packaging shall use pyproject.toml.
+- Reusable functionality shall reside in importable modules
+  rather than being implemented exclusively in notebooks.
+- Databricks shall provide the primary execution and
+  integration testing environment.
+- Source control shall contain code, SQL, configuration definitions,
+  documentation and appropriate synthetic test fixtures.
+- Acquired data, processed data, operational logs, audit records,
+  error records, execution metadata and acquired provenance records
+  shall remain outside source control.
+- Runtime execution shall not require access to Git.
 
 ## 007 - Professional Relevance
 
-Technology selection shall favor mature, actively supported
-and professionally relevant tools and practices.
-
-Cutting-edge technology is not a project requirement.
-
-Experimental features shall require a demonstrated need
-and an explicit architectural decision.
-
-Professional standards shall be applied proportionately
-to the size and complexity of the project.
+- Technology selection shall favor mature, actively supported
+  and professionally relevant tools and practices.
+- Cutting-edge technology is not a project requirement.
+- Experimental features shall require a demonstrated need
+  and an explicit architectural decision.
+- Professional standards shall be applied proportionately
+  to the size and complexity of the project.
 
 ## 008 - Engineering Quality
 
@@ -104,143 +104,494 @@ Credentials shall never be committed to source control.
 
 ## 009 - Certification Alignment
 
-The project shall provide practical experience relevant
-to Databricks Data Engineer certifications.
-
-Certification objectives may inform implementation
-decisions but shall not override project requirements.
-
-Obtaining certification is optional.
+- The project shall provide practical experience relevant
+  to Databricks Data Engineer certifications.
+- Certification objectives may inform implementation decisions
+  but shall not override project requirements.
+- Obtaining certification is optional.
 
 ## 010 - Development Governance
 
-The TODO list defines the development roadmap.
-
-Architectural decisions govern implementation.
-
-Changes shall be small, inspectable and independently
-testable where practical.
-
-New dependencies, architectural boundaries and major
-design changes shall be discussed before implementation.
-
-Reusable functionality shall be developed incrementally
-in response to demonstrated requirements.
-
-A TODO item shall not be marked complete until its
-acceptance requirements have been satisfied.
+- The TODO list shall define the development roadmap.
+- Architectural decisions shall govern implementation.
+- Changes shall be small, inspectable and independently
+  testable where practical.
+- New dependencies, architectural boundaries and major
+  design changes shall be discussed before implementation.
+- Reusable functionality shall be developed incrementally
+  in response to demonstrated requirements.
+- A TODO item shall not be marked complete until its
+  acceptance requirements have been satisfied.
 
 ## 011 - Logging and Operational Auditing
 
-Application logging, operational auditing and platform monitoring shall be treated as distinct responsibilities.
-
-Application logging shall use the Python standard logging library and support human-readable and structured output.
-
-Reusable modules shall use named loggers and shall not automatically configure the root logger.
-
-Logging configuration shall be controlled by the consuming application's entry point.
-
-Pipeline execution shall support correlation identifiers that associate related operations with a common execution.
-
-Operational auditing shall use structured, persistent and queryable records where required.
-
-Operational metadata shall remain logically separate from domain data.
-
-Logging and auditing shall not expose credentials, secrets or sensitive record contents.
-
-Logging shall not introduce unnecessary data processing or materially increase processing costs.
-
-Native platform monitoring capabilities shall be utilized where appropriate.
-
-Logging and auditing functionality shall be developed incrementally in response to actual operational requirements.
-Application logging shall always be available.
-
-Persistent operational auditing shall be configurable
-by the consuming project.
-
-The core shall provide auditing mechanisms without
-requiring persistent audit records for every operation.
+- Application logging, operational auditing and platform monitoring
+  shall be treated as distinct responsibilities.
+- Application logging shall use the Python standard logging library.
+- Structured JSON shall be the standard logging format.
+- Application logging shall default to INFO level.
+- Console logging shall be enabled by default.
+- Persistent logging shall be configurable and shall not be
+  required by default.
+- Application logging shall always be available.
+- Reusable modules shall use named loggers and shall not
+  automatically configure the root logger.
+- Logging configuration shall be controlled by the consuming
+  application's entry point.
+- Logging timestamps shall use UTC.
+- Logging shall support execution and correlation identifiers,
+  pipeline identification, operation identification, execution
+  duration and exception information.
+- Operation durations shall be captured where applicable.
+- Exception logging shall include stack traces where available.
+- The core shall define logging schemas, filename conventions
+  and location resolution mechanisms.
+- Physical log storage locations and retention policies shall
+  be defined by the consuming project.
+- Operational auditing shall use structured, persistent and
+  queryable records where required.
+- The core shall provide auditing mechanisms without requiring
+  persistent audit records for every operation.
+- Operational metadata shall remain logically separate from
+  domain data.
+- Logging and auditing shall not expose credentials, secrets
+  or sensitive record contents.
+- Logging shall not introduce unnecessary data processing
+  or materially increase processing costs.
+- Native platform monitoring capabilities shall be utilized
+  where appropriate.
+- Logging and auditing functionality shall be developed
+  incrementally in response to actual operational requirements.
 
 ## 012 - SQL-First Data Processing
 
-Spark SQL shall be the preferred interface for reading, writing, transforming and modifying data.
-
-Reading, manipulation and writing shall be separate logical responsibilities.
-
-Domain-specific transformation SQL shall reside in standalone SQL files under source control.
-
-JSON configuration shall define named input locations, ordered manipulation steps and named output locations.
-
-Manipulation steps shall reference logical datasets rather than physical storage locations.
-
-Each manipulation step may expose a named intermediate dataset for use by subsequent steps.
-
-Manipulation shall not require intermediate data persistence.
-
-Persistence shall be controlled independently of transformation logic.
-
-The core shall provide reusable mechanisms for configuration loading, validation, data access, SQL execution, persistence, logging and optional operational auditing.
-
-Multiple inputs, manipulation steps and outputs shall be supported by the configuration model.
-
-Python and the DataFrame API may be used where SQL is insufficient or where programmatic operations provide a demonstrated advantage.
-
-Unnecessary intermediate computation and persistence shall be avoided.
-
-The exact configuration schema and execution interfaces shall be established through practical validation before implementation.
+- Spark SQL shall be the preferred interface for reading,
+  writing, transforming and modifying data.
+- Reading, manipulation and writing shall be separate
+  logical responsibilities.
+- Reading, manipulation and writing shall be independently
+  executable where their required inputs are available.
+- A pipeline shall not be required to perform all three
+  processing stages.
+- Domain-specific transformation SQL shall reside in standalone
+  SQL files under source control.
+- JSON configuration shall define named input locations,
+  ordered manipulation steps and named output locations.
+- Manipulation steps shall reference logical datasets rather
+  than physical storage locations.
+- Each manipulation step may expose a named intermediate
+  dataset for use by subsequent steps.
+- Manipulation shall not require intermediate data persistence.
+- Persistence shall be controlled independently of
+  transformation logic.
+- The core shall provide reusable mechanisms for configuration
+  loading, validation, data access, SQL execution, persistence,
+  logging and configurable operational auditing.
+- Multiple inputs, manipulation steps and outputs shall be
+  supported by the configuration model.
+- Python and the DataFrame API may be used where SQL is
+  insufficient or where programmatic operations provide
+  a demonstrated advantage.
+- Unnecessary intermediate computation and persistence
+  shall be avoided.
+- The exact configuration schema and execution interfaces
+  shall be established through practical validation
+  before implementation.
 
 ## 013 - Automated Testing Standards
 
-Automated tests shall be developed alongside implementation.
-
-Tests shall verify public interfaces, expected behavior, failure conditions and relevant edge cases.
-
-Related tests shall be logically grouped by the functionality being tested.
-
-Test cases shall favor explicit, descriptive names and readability over minimizing source code length.
-
-Duplicated test setup shall be reduced through reusable fixtures or helper functions where doing so improves maintainability.
-
-Distinct test scenarios shall not be removed solely because they exercise similar implementation paths.
-
-Public interfaces shall be tested independently of their internal implementation relationships.
-
-Parameterized tests may be used where they improve readability without obscuring the behavior being verified.
-
-Tests shall remain independently executable and shall not unnecessarily depend on execution order or shared mutable state.
-
-External infrastructure shall not be required for unit tests unless the functionality being tested specifically requires integration with that infrastructure.
-
-Test execution performance shall be optimized in response to demonstrated requirements rather than speculative concerns.
-
-Existing automated tests shall pass before implementation changes are considered complete.
+- Automated tests shall be developed alongside implementation.
+- Tests shall verify public interfaces, expected behavior,
+  failure conditions and relevant edge cases.
+- Related tests shall be logically grouped by the
+  functionality being tested.
+- Test cases shall favor explicit, descriptive names and
+  readability over minimizing source code length.
+- Duplicated test setup shall be reduced through reusable
+  fixtures or helper functions where doing so improves
+  maintainability.
+- Distinct test scenarios shall not be removed solely because
+  they exercise similar implementation paths.
+- Public interfaces shall be tested independently of their
+  internal implementation relationships.
+- Parameterized tests may be used where they improve
+  readability without obscuring the behavior being verified.
+- Tests shall remain independently executable and shall not
+  unnecessarily depend on execution order or shared mutable state.
+- External infrastructure shall not be required for unit tests
+  unless the functionality being tested specifically requires
+  integration with that infrastructure.
+- Test execution performance shall be optimized in response
+  to demonstrated requirements rather than speculative concerns.
+- Existing automated tests shall pass before implementation
+  changes are considered complete.
 
 ## 014 - Environment Configuration
 
-Environment configuration shall be logically separate from pipeline configuration.
+- Environment configuration shall be logically separate
+  from pipeline configuration.
+- Environment configuration shall determine where
+  processing occurs.
+- Pipeline configuration shall determine what
+  processing occurs.
+- Project-wide configuration shall establish common defaults
+  and project-specific standards.
+- Environment configuration shall provide environment-specific
+  infrastructure and physical storage locations.
+- Execution environments shall be explicitly selected by
+  the consuming application.
+- The core shall not automatically select a production
+  environment.
+- Missing or unknown environment selections shall be rejected.
+- Environment names and project-specific configuration values
+  shall be defined by the consuming project.
+- The core shall provide reusable mechanisms for environment
+  selection and configuration resolution.
+- JSON shall be the initial configuration format.
+- Configuration files shall be resolved within explicitly
+  designated configuration directories.
+- Configuration resolution shall not permit access to files
+  outside the designated configuration directory.
+- Explicit configuration values shall override applicable defaults.
+- Pipeline configuration shall not silently redirect processing
+  to another execution environment.
+- Environment-specific infrastructure values shall not be
+  hardcoded into reusable processing logic.
+- Credentials and secrets shall not be stored in
+  source-controlled configuration files.
+- Environment configuration shall be developed incrementally
+  in response to demonstrated requirements.
 
-Environment configuration shall determine where processing occurs.
+## 015 - Native Spark Integration
 
-Pipeline configuration shall determine what processing occurs.
+- Read and write operations shall be constructed dynamically
+  from resolved configuration.
+- Native Spark functionality shall be preferred over
+  custom implementations.
+- Required parameters shall be supplied through explicit
+  configuration or resolved configuration values.
+- Dedicated Spark parameters shall retain their native
+  Spark names wherever practical.
+- Format-specific reader and writer options shall be passed
+  through the options object.
+- Explicit configuration values shall override applicable
+  configured defaults.
+- Parameters without configured values shall defer to native
+  Spark behavior where appropriate.
+- The core shall not maintain an exhaustive registry of
+  supported Spark reader and writer options.
+- Configuration validation shall focus on the framework's
+  configuration contract rather than duplicating Spark's
+  internal validation.
+- Custom read and write functionality shall remain possible
+  when native Spark functionality is insufficient.
+- The SQL-first processing preference established in
+  Decision 012 shall remain in effect.
+- Unnecessary abstractions and format-specific implementations
+  shall be avoided.
 
-Execution environments shall be explicitly selected by the consuming application.
+## 016 - Audit Collection and Performance
 
-The core shall not automatically select a production environment.
+- Auditing shall be enabled by default.
+- Record counts shall be collected automatically when
+  auditing is enabled.
+- Record counts shall be collected for read operations,
+  manipulation results and write operations.
+- Additional audit metrics shall be configurable using
+  native SQL expressions.
+- Additional configured metrics shall supplement default
+  record counts.
+- Auditing shall be configurable at the project, pipeline,
+  operation and execution levels.
+- Auditing may be temporarily disabled for troubleshooting.
+- Disabling auditing shall not disable logging, error handling
+  or data quality enforcement.
+- Audit collection shall favor native Spark and Delta
+  functionality, including Spark Observation, Delta operation
+  metrics and Spark execution metrics.
+- Metrics shall be collected during existing processing
+  wherever practical.
+- Additional data scans and redundant computations
+  shall be minimized.
+- Multiple audit metrics shall be collected together
+  wherever practical.
+- Explicit aggregation shall remain available when reliable
+  native metrics cannot be obtained.
+- Caching solely for auditing shall require a demonstrated
+  performance benefit.
+- Audit metrics shall retain their accuracy, meaning
+  and precision.
+- Attempted write counts, actual write counts and destination
+  counts shall remain distinguishable.
+- Unavailable metrics shall not be represented as zero.
+- Destination verification shall be configurable rather
+  than requiring an automatic destination reread.
+- Audit collection mechanisms shall be transparent to
+  the consuming project.
+- Audit collection shall remain separate from reconciliation
+  and data quality enforcement.
+- Automatic reconciliation shall not be an initial requirement.
+- Audit collection failures shall fail execution by default.
+- Persistent audit storage and retention shall remain
+  project-controlled.
+- The effectiveness and compatibility of audit collection
+  mechanisms shall be verified through Databricks
+  integration testing.
 
-Missing or unknown environment selections shall be rejected.
+## 017 - Cross-Platform Development
 
-Environment names and project-specific configuration values shall be defined by the consuming project.
+- Native development on Linux, Windows and macOS
+  shall be supported.
+- WSL shall be optional.
+- Shared code and development tooling shall favor
+  platform-independent functionality.
+- Operating-system-specific dependencies shall be avoided
+  unless justified by a demonstrated requirement.
+- Local filesystem paths and remote data storage locations
+  shall be handled according to their respective environments.
+- Local filesystem handling shall favor platform-independent
+  Python functionality.
+- Source files shall use UTF-8 encoding and consistent
+  LF line endings.
+- Automated unit testing shall verify compatibility across
+  supported operating systems.
+- Databricks shall remain the authoritative environment
+  for platform-specific integration testing.
+- Developers shall not be required to use a particular
+  IDE, shell or operating system.
+- Local Spark installation shall not be required for
+  ordinary development and unit testing.
 
-The core shall provide reusable mechanisms for environment selection and configuration resolution.
+## 018 - Pipeline Configuration Contract
 
-JSON shall be the initial configuration format.
+- Pipeline configuration shall use standard JSON.
+- Each pipeline shall have a required name and may have
+  an optional description.
+- Input definitions shall use a named object identified
+  by the in property.
+- Manipulation definitions shall use an ordered array
+  identified by the manipulate property.
+- Output definitions shall use a named object identified
+  by the out property.
+- Each processing section shall be optional.
+- Omitted or empty processing sections shall be skipped.
+- A pipeline shall contain at least one processing operation.
+- Input datasets and manipulation results shall be accessible
+  through logical dataset names.
+- Manipulation steps shall reference standalone SQL files
+  and may expose named result datasets.
+- Output definitions shall identify the logical dataset
+  to be persisted.
+- Configuration validation shall verify required properties
+  and logical dataset references.
+- Ambiguous or duplicate logical dataset definitions shall
+  be rejected unless explicitly supported.
+- SQL shall remain the primary mechanism for expressing
+  transformation logic.
+- Configuration shall not introduce a separate transformation
+  language or arbitrary Python execution mechanism.
+- Project-wide defaults shall be configurable.
+- Environment-specific defaults shall override applicable
+  project-wide defaults.
+- Explicit pipeline and operation values shall override
+  applicable defaults without changing the selected environment.
+- Native Spark behavior shall be retained where no applicable
+  configuration value or framework default exists.
+- Configuration properties and extension mechanisms shall
+  be introduced incrementally in response to demonstrated
+  requirements.
 
-Configuration files shall be resolved within explicitly designated configuration directories.
+## 019 - Pipeline Identification and Execution Metadata
 
-Configuration resolution shall not permit access to files outside the designated configuration directory.
+- Each pipeline shall have a defined pipeline name.
+- Each execution shall receive a unique execution identifier.
+- Execution identifiers shall use UUIDs.
+- Correlation identifiers shall associate related executions
+  and operations.
+- A correlation identifier may be supplied by the caller.
+- The execution identifier shall serve as the default
+  correlation identifier when none is supplied.
+- Execution metadata shall identify the project, pipeline
+  and selected environment.
+- Execution metadata shall include start time, completion time
+  where available and execution status.
+- Execution timestamps shall use UTC.
+- Execution metadata shall identify the installed core
+  package version.
+- Project and core Git commit identifiers may be supplied
+  by the caller or deployment process.
+- Git commit identifiers shall remain optional.
+- Execution shall not depend on the availability of Git.
+- Execution metadata shall be available to logging,
+  auditing and error reporting mechanisms.
+- Execution metadata shall be returned or otherwise made
+  available to the consuming application.
+- Persistent execution metadata storage shall remain
+  project-controlled.
 
-Environment-specific infrastructure values shall not be hardcoded into reusable processing logic.
+## 020 - Data Quality
 
-Credentials and secrets shall not be stored in source-controlled configuration files.
+- Data quality enforcement shall remain distinct from
+  operational auditing.
+- The core shall define a standard JSON configuration
+  contract for data quality rules.
+- The core shall define reusable mechanisms for reporting
+  data quality violations.
+- Native SQL expressions and standalone SQL files shall
+  be preferred for expressing data quality rules.
+- Domain-specific rules, thresholds and responses to
+  violations shall be defined by the consuming project.
+- The core shall not impose medallion-specific data
+  quality policies.
+- Audit and data quality metrics shall be collected
+  together wherever practical and appropriate.
+- Data quality functionality shall be developed incrementally
+  in response to demonstrated project requirements.
+- Quarantine frameworks and predefined validation libraries
+  shall not be initial requirements.
 
-Environment configuration shall be developed incrementally in response to demonstrated requirements.
+## 021 - Error Handling and Reporting
+
+- Invalid configuration shall fail before data processing.
+- Read, manipulation and write failures shall stop
+  pipeline execution.
+- Audit collection failures shall fail execution by default.
+- Data quality violations shall follow project-defined policies.
+- The core shall report execution failures through
+  application logging.
+- The core shall define a common JSON error reporting
+  contract for technical and data quality errors.
+- Error records shall include applicable execution metadata,
+  operation identification, timestamps, error classification,
+  error messages and additional details.
+- The core shall define error filename conventions,
+  location resolution and writing mechanisms.
+- Physical error storage locations and retention policies
+  shall be defined by the consuming project.
+- Original exceptions shall be propagated to the caller.
+- Error reporting failures shall not obscure or replace
+  the original execution failure.
+- Failed execution shall not be reported as successful.
+- Execution metadata shall distinguish successful, failed
+  and unexecuted operations.
+- Successful independent writes shall be preserved when
+  subsequent operations fail.
+- Automatic rollback across independent destinations
+  shall not be required.
+- Automatic retries within the core shall not be an
+  initial requirement.
+- Scheduling and job-level retries shall remain the
+  responsibility of the orchestration platform.
+- Recovery and reprocessing policies shall remain
+  project-controlled.
+- Custom exception hierarchies shall require a demonstrated
+  implementation need.
+
+## 022 - Source Provenance
+
+- The core shall define a standard JSON contract for
+  source provenance metadata.
+- Source provenance shall remain distinct from processing
+  lineage and operational auditing.
+- The provenance contract shall support source identification,
+  source location, source version, original filename,
+  source references, acquisition timestamps, acquisition
+  methods and checksums.
+- Provenance attributes that are unavailable shall not
+  be fabricated.
+- Acquisition timestamps shall remain distinct from
+  processing timestamps.
+- Acquisition methods shall distinguish downloaded data
+  from manually transcribed data where applicable.
+- Checksums shall identify the file contents to which
+  they apply.
+- The checksum algorithm shall be identifiable.
+- The core shall provide reusable checksum calculation,
+  timestamp generation and location resolution utilities.
+- Source identification, acquisition and preservation
+  shall remain project responsibilities.
+- Physical provenance storage locations and retention
+  policies shall be defined by the consuming project.
+- Provenance metadata shall not be mandatory for pipelines
+  that do not acquire source data.
+- Native platform lineage capabilities shall be utilized
+  where appropriate.
+- A custom lineage system shall not be introduced without
+  a demonstrated requirement.
+
+## 023 - Dataset Lifecycle and Persistence
+
+- Logical intermediate datasets shall be execution-scoped
+  by default.
+- Intermediate dataset persistence shall require explicit
+  configuration or a demonstrated processing requirement.
+- Named intermediate datasets shall remain available to
+  subsequent operations within their applicable execution scope.
+- Persisted intermediate datasets shall not be automatically
+  deleted solely because an execution fails.
+- Output persistence shall default to overwrite unless
+  explicitly configured otherwise.
+- Alternative native write modes shall be supported
+  where applicable.
+- Managed Delta tables shall be the default structured
+  table persistence mechanism.
+- Native Spark partitioning and compression functionality
+  shall be utilized where applicable.
+- Existing typed datasets shall retain their data types
+  unless explicitly transformed.
+- Creating a new destination shall not require unnecessary
+  schema conversion.
+- Existing destination schema changes shall require
+  explicit authorization.
+- Automatic schema evolution shall not be enabled by default.
+- File persistence shall respect native Spark output
+  behavior without requiring single-file output or
+  guaranteed record ordering.
+- Source acquisition and preservation shall remain distinct
+  from ordinary pipeline output persistence.
+- Original acquired source data shall not be automatically
+  overwritten or deleted by the core.
+- Dataset retention and deletion policies shall be defined
+  by the consuming project.
+- Persisted datasets shall not be deleted solely on the
+  basis of their names.
+- Automatic physical data cleanup and Delta VACUUM
+  operations shall not be imposed by the core.
+- Retention and cleanup operations shall remain distinct
+  from ordinary pipeline execution.
+- Physical deletion and cleanup operations shall be
+  appropriately logged.
+- Required historical data preservation shall remain
+  distinct from physical storage version retention.
+
+## 024 - Comments and Documentation Standards
+
+- Authored source files shall include a standard file
+  header where the language supports comments.
+- File headers shall identify the original author,
+  initialization date and file description.
+- Original author and initialization date values shall
+  remain unchanged throughout the file's lifecycle.
+- Dates in source comments shall use YYYYMMDD format.
+- File descriptions shall provide concise statements
+  of purpose.
+- Header structure shall remain consistent across languages
+  using their native comment syntax.
+- Significant inline change comments shall use the format
+  author - date - reason.
+- Ordinary explanatory comments shall not require
+  authorship or date information.
+- Comments shall explain nonobvious reasoning, assumptions,
+  business logic and technical workarounds.
+- Comments shall not unnecessarily restate self-explanatory code.
+- Public interfaces shall be documented using language-native
+  documentation conventions.
+- Python public interfaces shall use appropriate docstrings.
+- JSON shall remain standards-compliant without introducing
+  nonstandard comment syntax.
+- Descriptive JSON properties may be used where supported
+  by the applicable configuration contract.
+- Per-file change logs shall not be required.
+- Git shall remain the authoritative modification history.
+- Architectural reasoning shall remain documented in
+  project decisions.
