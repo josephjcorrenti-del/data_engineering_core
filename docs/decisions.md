@@ -162,6 +162,10 @@ Credentials shall never be committed to source control.
   where appropriate.
 - Logging and auditing functionality shall be developed
   incrementally in response to actual operational requirements.
+- Logging configuration shall support level, console and persistent properties.
+- Default logging configuration shall use INFO level, enabled console logging and disabled persistent logging.
+- Operational storage locations shall be supplied through environment configuration.
+- Structured JSON formatting and filename generation shall remain core responsibilities.
 
 ## 012 - SQL-First Data Processing
 
@@ -261,6 +265,18 @@ Credentials shall never be committed to source control.
   source-controlled configuration files.
 - Environment configuration shall be developed incrementally
   in response to demonstrated requirements.
+- Environment configuration shall define the catalog
+  and storage root.
+- Environment configuration shall define operational
+  storage locations for logs, audits, errors, execution
+  metadata, source provenance and data quality records.
+- Relative storage locations shall be resolved against
+  the configured storage root.
+- Remote storage location resolution shall remain separate
+  from local filesystem path resolution.
+- Unity Catalog shall be the initial implementation
+  without hardcoding Unity Catalog storage paths into
+  reusable processing logic.
 
 ## 015 - Native Spark Integration
 
@@ -337,6 +353,14 @@ Credentials shall never be committed to source control.
 - The effectiveness and compatibility of audit collection
   mechanisms shall be verified through Databricks
   integration testing.
+- Audit configuration shall support enabled, persistent,
+  metrics and verify_destination properties.
+- Audit collection shall default to enabled.
+- Persistent auditing and independent destination
+  verification shall default to disabled.
+- Additional metrics shall use named native SQL expressions.
+- Default record counts shall not require explicit
+  configuration.
 
 ## 017 - Cross-Platform Development
 
@@ -400,6 +424,21 @@ Credentials shall never be committed to source control.
 - Configuration properties and extension mechanisms shall
   be introduced incrementally in response to demonstrated
   requirements.
+- Named input definitions shall establish temporary Spark
+  views using their logical dataset names.
+- Named manipulation results shall be exposed as temporary
+  Spark views.
+- Output source references shall identify logical datasets
+  available within the execution scope.
+- Configuration defaults shall support general operation
+  defaults and format-specific defaults.
+- Format-specific defaults shall override general operation
+  defaults within the same configuration level.
+- Individual options shall be merged according to
+  configuration precedence rather than replacing the
+  entire options object.
+- Configuration shall favor native Spark behavior and
+  avoid unnecessary framework-specific parameters.
 
 ## 019 - Pipeline Identification and Execution Metadata
 
