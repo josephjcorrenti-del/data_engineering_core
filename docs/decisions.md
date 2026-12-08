@@ -314,6 +314,19 @@ Credentials shall never be committed to source control.
   Decision 012 shall remain in effect.
 - Unnecessary abstractions and format-specific implementations
   shall be avoided.
+- The read module shall provide the public interface
+  for reusable read operations.
+- Data readers shall return Spark DataFrames by default.
+- Readers returning alternative object types shall use
+  explicit names such as json_as_dict.
+- Function names shall follow Python snake_case conventions
+  and favor descriptive names over abbreviations.
+- Specialized reader implementations may be delegated to
+  separate modules while preserving the public read interface.
+- Native Python libraries shall be preferred for reading
+  non-Spark objects where appropriate.
+- Configuration loading shall reuse the general-purpose
+  reader functionality without requiring a Spark session.
 
 ## 016 - Audit Collection and Performance
 
