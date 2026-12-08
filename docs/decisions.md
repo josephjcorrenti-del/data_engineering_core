@@ -448,6 +448,21 @@ Credentials shall never be committed to source control.
   entire options object.
 - Configuration shall favor native Spark behavior and
   avoid unnecessary framework-specific parameters.
+- Higher-priority scalar configuration values shall
+  replace lower-priority values.
+- Configuration objects shall be merged recursively.
+- Higher-priority arrays shall replace lower-priority
+  arrays rather than append to them.
+- Empty arrays shall clear inherited array values.
+- Empty objects shall retain inherited properties.
+- Omitted properties shall inherit applicable
+  lower-priority values.
+- Explicit false and zero values shall be respected.
+- Explicit null values shall be rejected unless
+  specifically supported by the configuration contract.
+- Configuration merging shall apply only to eligible
+  defaults and settings, preserving configuration
+  ownership boundaries.
 
 ## 019 - Pipeline Identification and Execution Metadata
 
