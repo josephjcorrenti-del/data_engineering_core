@@ -41,7 +41,7 @@
 
 - [x] Establish environment configuration.
 - [x] Define initial JSON pipeline configuration schema.
-- [ ] Define project configuration schema.
+- [x] Define project configuration schema.
 - [ ] Extend environment configuration schema.
 - [ ] Establish configuration precedence.
 - [ ] Implement configuration loading.

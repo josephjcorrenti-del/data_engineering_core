@@ -166,6 +166,10 @@ Credentials shall never be committed to source control.
 - Default logging configuration shall use INFO level, enabled console logging and disabled persistent logging.
 - Operational storage locations shall be supplied through environment configuration.
 - Structured JSON formatting and filename generation shall remain core responsibilities.
+- Logging shall support hierarchical logger names.
+- Logging levels may be configured by logical namespace.
+- Logger level inheritance shall use native Python
+  logging functionality.
 
 ## 012 - SQL-First Data Processing
 
@@ -277,6 +281,11 @@ Credentials shall never be committed to source control.
 - Unity Catalog shall be the initial implementation
   without hardcoding Unity Catalog storage paths into
   reusable processing logic.
+- Project configuration shall define project-relative
+  directories for environment configurations, pipeline
+  configurations and SQL files.
+- Project directory organization shall remain independent
+  of physical data storage organization.
 
 ## 015 - Native Spark Integration
 
@@ -467,6 +476,14 @@ Credentials shall never be committed to source control.
   available to the consuming application.
 - Persistent execution metadata storage shall remain
   project-controlled.
+- Pipeline identification shall support hierarchical,
+  dot-separated logical namespaces.
+- Namespace organization shall be defined by the project
+  without imposing a specific data architecture.
+- Pipeline namespaces shall be included in associated
+  operational records.
+- Logical namespaces shall remain independent of physical
+  catalog, schema and table names.
 
 ## 020 - Data Quality
 
