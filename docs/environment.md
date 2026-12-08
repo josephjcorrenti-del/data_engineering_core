@@ -22,6 +22,105 @@ Environment names are derived from JSON configuration filenames.
 
 The core does not require specific environment names.
 
+## Environment Configuration Schema
+
+```json
+{
+    "catalog": "sandbox",
+    "storage_root": "/Volumes/sandbox",
+    "operations": {
+        "logs": "operations/logs",
+        "audits": "operations/audits",
+        "errors": "operations/errors",
+        "executions": "operations/executions",
+        "provenance": "operations/provenance",
+        "quality": "operations/quality"
+    }
+}
+```
+
+The values above are illustrative environment settings,
+not mandatory core defaults.
+
+### Environment Properties
+
+| Property | Type | Required |
+| --- | --- | --- |
+| catalog | String | Yes |
+| storage_root | String | Yes |
+| operations | Object | Conditional |
+| defaults | Object | No |
+| logging | Object | No |
+| audit | Object | No |
+
+- Environment identification is derived from the selected
+  configuration filename.
+- Environment-specific processing, logging and auditing
+  overrides are supported.
+- Credentials shall not be stored in environment
+  configuration.
+
+### Operational Storage
+
+| Property | Purpose |
+| --- | --- |
+| logs | Persistent application logs |
+| audits | Persistent audit records |
+| errors | Structured error records |
+| executions | Execution metadata |
+| provenance | Source provenance records |
+| quality | Data quality records |
+
+- Operational storage locations are relative to the
+  configured storage root.
+- Locations are required when their corresponding
+  persistent functionality is used.
+- Environment-specific storage roots provide physical
+  separation between environments.
+- The core manages operational record formats, filename
+  generation and location resolution.
+- The consuming project owns physical storage and
+  retention policies.
+
+### Location Resolution
+
+Given the example environment configuration:
+
+| Logical Location | Resolved Location |
+| --- | --- |
+| silver.measurements | sandbox.silver.measurements |
+| bronze/source_files | /Volumes/sandbox/bronze/source_files |
+| operations/logs | /Volumes/sandbox/operations/logs |
+
+- Table locations are resolved against the catalog.
+- Remote file locations are resolved against the
+  storage root.
+- Remote storage resolution remains independent of
+  local filesystem path resolution.
+- Configuration shall not silently redirect processing
+  to another environment.
+- Unity Catalog is the initial implementation.
+- Reusable processing logic shall not hardcode
+  Unity Catalog storage paths.
+
+### Environment Overrides
+
+Environment configuration may override project-level
+processing defaults, logging and auditing settings.
+
+The configuration structures defined in
+project-configuration.md and pipeline-configuration.md
+shall be reused.
+
+### Implementation Scope
+
+This section defines the environment configuration
+contract.
+
+JSON loading, content validation, configuration
+precedence and remote location resolution remain
+separate implementation responsibilities.
+
 ## Public Interfaces
 
 ### resolve_environment
