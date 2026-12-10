@@ -145,6 +145,12 @@ columns.
 - Processing definitions remain pipeline responsibilities.
 - Configuration shall not silently redirect processing
   to another environment.
+- Any applicable operation attribute may be inherited
+  from project, environment or pipeline defaults.
+- Required operation attributes shall be validated
+  after precedence resolution.
+- Inherited logical locations shall be resolved against
+  the selected environment.
 
 ## Implementation Scope
 

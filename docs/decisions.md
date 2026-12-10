@@ -476,6 +476,18 @@ Credentials shall never be committed to source control.
 - Configuration merging shall apply only to eligible
   defaults and settings, preserving configuration
   ownership boundaries.
+- Unknown framework configuration properties shall
+  be rejected.
+- Native Spark parameters and options shall remain
+  extensible without an exhaustive framework registry.
+- Core defaults shall be limited to established framework
+  defaults and necessary native Spark parameters.
+- Project, environment and pipeline defaults may supply
+  any applicable operation attribute.
+- Required operation attributes shall be validated after
+  configuration precedence resolution.
+- Inherited operation attributes shall respect the
+  selected environment and its configuration boundaries.
 
 ## 019 - Pipeline Identification and Execution Metadata
 

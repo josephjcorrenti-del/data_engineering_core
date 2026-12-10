@@ -69,11 +69,11 @@ not mandatory core defaults.
 
 ## Directory Configuration
 
-| Property | Purpose |
-| --- | --- |
-| environments | Environment configuration directory |
-| pipelines | Pipeline configuration directory |
-| sql | SQL source directory |
+| Property | Purpose | Required |
+| --- | --- | --- |
+| environments | Environment configuration directory | Yes |
+| pipelines | Pipeline configuration directory | Yes |
+| sql | SQL source directory | When SQL manipulation is used |
 
 - Directory locations are relative to the project root.
 - The project defines its directory organization.
