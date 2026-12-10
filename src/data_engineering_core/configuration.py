@@ -8,10 +8,33 @@
 
 """Configuration loading and validation functionality."""
 
+
+from collections.abc import Collection
+from copy import deepcopy
 from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any
+import re
 
 from data_engineering_core import read
+
+
+_CORE_DEFAULTS: dict[str, Any] = {
+    "defaults": {
+        "write": {
+            "mode": "overwrite",
+        },
+    },
+    "logging": {
+        "level": "INFO",
+        "console": True,
+        "persistent": False,
+    },
+    "audit": {
+        "enabled": True,
+        "persistent": False,
+        "verify_destination": False,
+    },
+}
 
 
 def load(path: str | Path) -> dict[str, Any]:
@@ -65,7 +88,7 @@ def _validate_relative_path(value: str, name: str) -> None:
     windows_path = PureWindowsPath(value)
 
     if (
-        "://" in value
+        re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:", value)
         or posix_path.is_absolute()
         or windows_path.drive
         or windows_path.root
@@ -457,3 +480,510 @@ def validate_configuration(
         raise ValueError(
             "Project SQL directory is required for manipulation."
         )
+
+
+def _merge(
+    base: dict[str, Any],
+    override: dict[str, Any],
+) -> dict[str, Any]:
+    """Merge eligible configuration settings by precedence."""
+
+    _validate_no_null(base, "base")
+    _validate_no_null(override, "override")
+
+    result = deepcopy(base)
+
+    for name, value in override.items():
+        if isinstance(value, dict) and isinstance(result.get(name), dict):
+            result[name] = _merge(result[name], value)
+        else:
+            result[name] = deepcopy(value)
+
+    return result
+
+
+def _resolve_format_defaults(
+    defaults: dict[str, Any],
+    data_format: str | None,
+) -> dict[str, Any]:
+    """Resolve general and format-specific operation defaults."""
+
+    general = {
+        name: value
+        for name, value in defaults.items()
+        if name != "formats"
+    }
+
+    specific = defaults.get("formats", {}).get(data_format, {})
+
+    return _merge(general, specific)
+
+
+def _resolve_format(
+    *settings: dict[str, Any],
+) -> str | None:
+    """Determine the effective format from ordered settings."""
+
+    for config in reversed(settings):
+        if "format" in config:
+            data_format = config["format"]
+
+            if not isinstance(data_format, str):
+                raise ValueError("Property format must be str.")
+
+            _validate_nonempty_string(data_format, "format")
+
+            return data_format
+
+    return None
+
+
+def _resolve_operation_defaults(
+    operation: str,
+    data_format: str | None,
+    *configs: dict[str, Any],
+) -> dict[str, Any]:
+    """Resolve operation defaults across configuration levels."""
+
+    result: dict[str, Any] = {}
+
+    for config in configs:
+        defaults = config.get("defaults", {}).get(operation, {})
+        resolved = _resolve_format_defaults(defaults, data_format)
+        result = _merge(result, resolved)
+
+    return result
+
+
+def _resolve_operation(
+    operation: str,
+    definition: dict[str, Any],
+    *configs: dict[str, Any],
+) -> dict[str, Any]:
+    """Resolve defaults and explicit operation settings."""
+
+    defaults = [
+        config.get("defaults", {}).get(operation, {})
+        for config in configs
+    ]
+
+    data_format = _resolve_format(*defaults, definition)
+
+    resolved = _resolve_operation_defaults(
+        operation, data_format, *configs
+    )
+
+    resolved = _merge(resolved, definition)
+
+    if (
+        operation == "write"
+        and resolved.get("type") == "table"
+        and data_format is None
+    ):
+        data_format = "delta"
+
+        resolved = _resolve_operation_defaults(
+            operation, data_format, *configs
+        )
+
+        resolved = _merge(resolved, definition)
+        resolved.setdefault("format", data_format)
+
+        if resolved.get("type") != "table":
+            raise ValueError(
+                "Format-specific defaults conflict with "
+                "managed table format selection."
+            )
+
+    if resolved.get("format") != data_format:
+        raise ValueError(
+            "Conflicting operation format configuration."
+        )
+
+    return resolved
+
+
+def _resolve_settings(
+    name: str,
+    *configs: dict[str, Any],
+) -> dict[str, Any]:
+    """Resolve a named configuration settings section."""
+
+    result: dict[str, Any] = {}
+
+    for config in configs:
+        result = _merge(result, config.get(name, {}))
+
+    return result
+
+
+def _resolve_logging(
+    *configs: dict[str, Any],
+) -> dict[str, Any]:
+    """Resolve effective application logging settings."""
+
+    return _resolve_settings("logging", *configs)
+
+
+def _resolve_audit(
+    *configs: dict[str, Any],
+    execution_override: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Resolve effective operational auditing settings."""
+
+    result = _resolve_settings("audit", *configs)
+
+    if execution_override is not None:
+        _validate_audit(execution_override)
+        result = _merge(result, execution_override)
+
+    return result
+
+
+def resolve_configuration(
+    project: dict[str, Any],
+    environment: dict[str, Any],
+    pipeline: dict[str, Any],
+    *,
+    audit_override: dict[str, Any] | None = None,
+    available_datasets: Collection[str] = (),
+) -> dict[str, Any]:
+    """Resolve project, environment and pipeline configuration."""
+
+    validate_configuration(project, environment, pipeline)
+
+    configs = (
+        _CORE_DEFAULTS,
+        project,
+        environment,
+        pipeline,
+    )
+
+    resolved_pipeline = {
+        name: deepcopy(value)
+        for name, value in pipeline.items()
+        if name not in ("defaults", "logging", "audit")
+    }
+
+    for name, definition in pipeline.get("in", {}).items():
+        resolved = _resolve_operation(
+            "read", definition, *configs
+        )
+
+        resolved["audit"] = _resolve_operation_audit(
+            "read",
+            definition,
+            resolved.get("format"),
+            *configs,
+            execution_override=audit_override,
+        )
+
+        resolved_pipeline["in"][name] = resolved
+
+    for index, definition in enumerate(
+        pipeline.get("manipulate", [])
+    ):
+        resolved = deepcopy(definition)
+
+        resolved["audit"] = _resolve_audit(
+            *configs,
+            definition,
+            execution_override=audit_override,
+        )
+
+        resolved_pipeline["manipulate"][index] = resolved
+
+    for name, definition in pipeline.get("out", {}).items():
+        resolved = _resolve_operation(
+            "write", definition, *configs
+        )
+
+        resolved["audit"] = _resolve_operation_audit(
+            "write",
+            definition,
+            resolved.get("format"),
+            *configs,
+            execution_override=audit_override,
+        )
+
+        resolved_pipeline["out"][name] = resolved
+
+    result = {
+        "project": {
+            name: deepcopy(value)
+            for name, value in project.items()
+            if name not in ("defaults", "logging", "audit")
+        },
+        "environment": {
+            name: deepcopy(value)
+            for name, value in environment.items()
+            if name not in ("defaults", "logging", "audit")
+        },
+        "pipeline": resolved_pipeline,
+        "logging": _resolve_logging(*configs),
+        "audit": _resolve_audit(
+            *configs,
+            execution_override=audit_override,
+        ),
+    }
+
+    validate_effective_configuration(
+        result,
+        available_datasets=available_datasets,
+    )
+
+    return result
+
+
+def _require_attributes(
+    config: dict[str, Any],
+    attributes: Collection[str],
+    name: str,
+) -> None:
+    """Require effective operation attributes."""
+
+    for attribute in attributes:
+        if attribute not in config:
+            raise ValueError(
+                f"Missing required property: {name}.{attribute}"
+            )
+
+
+def _validate_table_location(location: str) -> None:
+    """Require a catalog-relative table location."""
+
+    parts = location.split(".")
+
+    if (
+        len(parts) != 2
+        or any(not part.strip() for part in parts)
+        or any(
+            character in location
+            for character in ("/", "\\", ":", "`")
+        )
+    ):
+        raise ValueError(
+            "Table location must use schema.table notation."
+        )
+
+
+def _validate_effective_location(
+    config: dict[str, Any],
+) -> None:
+    """Validate logical locations against environment boundaries."""
+
+    if config["type"] == "file":
+        _validate_relative_path(
+            config["location"], "location"
+        )
+    else:
+        _validate_table_location(config["location"])
+
+
+def _validate_effective_input(
+    config: dict[str, Any],
+) -> None:
+    """Validate an effective read operation."""
+
+    _validate_input(config)
+
+    _require_attributes(
+        config, ("type", "location"), "input"
+    )
+
+    if config["type"] == "file":
+        _require_attributes(
+            config, ("format",), "input"
+        )
+
+    _validate_effective_location(config)
+
+
+def _validate_effective_output(
+    config: dict[str, Any],
+) -> None:
+    """Validate an effective write operation."""
+
+    _validate_output(config)
+
+    _require_attributes(
+        config,
+        ("source", "type", "location", "format", "mode"),
+        "output",
+    )
+
+    _validate_effective_location(config)
+
+    if (
+        config["type"] == "table"
+        and config["format"].casefold() != "delta"
+    ):
+        raise ValueError(
+            "Managed table output format must be delta."
+        )
+
+
+def _validate_dataset_references(
+    pipeline: dict[str, Any],
+    available_datasets: Collection[str],
+) -> None:
+    """Validate logical output dataset references."""
+
+    names: set[str] = set()
+
+    def register(name: str) -> None:
+        if not isinstance(name, str):
+            raise ValueError("Dataset name must be str.")
+
+        _validate_nonempty_string(name, "dataset name")
+
+        normalized = name.casefold()
+
+        if normalized in names:
+            raise ValueError(
+                f"Duplicate logical dataset name: {name}"
+            )
+
+        names.add(normalized)
+
+    for name in available_datasets:
+        register(name)
+
+    for name in pipeline.get("in", {}):
+        register(name)
+
+    for definition in pipeline.get("manipulate", []):
+        if "result" in definition:
+            register(definition["result"])
+
+    for definition in pipeline.get("out", {}).values():
+        source = definition["source"]
+
+        if source.casefold() not in names:
+            raise ValueError(
+                f"Unknown output source dataset: {source}"
+            )
+
+
+def _validate_operational_storage(
+    config: dict[str, Any],
+) -> None:
+    """Validate storage required by effective operational settings."""
+
+    operations = config["environment"].get("operations", {})
+    pipeline = config["pipeline"]
+
+    if config["logging"].get("persistent", False):
+        if "logs" not in operations:
+            raise ValueError(
+                "Persistent logging requires operations.logs."
+            )
+
+    audit_settings = []
+
+    for definition in pipeline.get("in", {}).values():
+        audit_settings.append(definition["audit"])
+
+    for definition in pipeline.get("manipulate", []):
+        audit_settings.append(definition["audit"])
+
+    for definition in pipeline.get("out", {}).values():
+        audit_settings.append(definition["audit"])
+
+    if not audit_settings:
+        audit_settings.append(config["audit"])
+
+    requires_storage = any(
+        settings.get("enabled", True)
+        and settings.get("persistent", False)
+        for settings in audit_settings
+    )
+
+    if requires_storage and "audits" not in operations:
+        raise ValueError(
+            "Persistent auditing requires operations.audits."
+        )
+
+
+def validate_effective_configuration(
+    config: dict[str, Any],
+    *,
+    available_datasets: Collection[str] = (),
+) -> None:
+    """Validate resolved configuration before processing."""
+
+    _validate_properties(
+        config,
+        required={
+            "project": dict,
+            "environment": dict,
+            "pipeline": dict,
+            "logging": dict,
+            "audit": dict,
+        },
+        optional={},
+    )
+
+    project = config["project"]
+    environment = config["environment"]
+    pipeline = config["pipeline"]
+
+    validate_configuration(
+        project, environment, pipeline
+    )
+
+    _validate_logging(config["logging"])
+    _validate_audit(config["audit"])
+
+    for definition in pipeline.get("in", {}).values():
+        _validate_effective_input(definition)
+        _require_attributes(definition, ("audit",), "input")
+
+    for definition in pipeline.get("manipulate", []):
+        _require_attributes(
+            definition, ("audit",), "manipulation"
+        )
+
+    for definition in pipeline.get("out", {}).values():
+        _validate_effective_output(definition)
+        _require_attributes(definition, ("audit",), "output")
+
+    _validate_dataset_references(
+        pipeline, available_datasets
+    )
+
+    _validate_operational_storage(config)
+
+
+def _resolve_operation_audit(
+    operation: str,
+    definition: dict[str, Any],
+    data_format: str | None,
+    *configs: dict[str, Any],
+    execution_override: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Resolve audit settings while preserving scope precedence."""
+
+    result: dict[str, Any] = {}
+
+    for config in configs:
+        result = _merge(result, config.get("audit", {}))
+
+        defaults = config.get("defaults", {}).get(operation, {})
+
+        resolved = _resolve_format_defaults(
+            defaults, data_format
+        )
+
+        operation_audit = resolved.get("audit", {})
+        _validate_audit(operation_audit)
+
+        result = _merge(result, operation_audit)
+
+    result = _merge(result, definition.get("audit", {}))
+
+    if execution_override is not None:
+        _validate_audit(execution_override)
+        result = _merge(result, execution_override)
+
+    return result

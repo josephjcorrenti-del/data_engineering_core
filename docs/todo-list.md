@@ -45,9 +45,9 @@
 - [x] Extend environment configuration schema.
 - [x] Establish configuration precedence.
 - [x] Implement configuration loading.
-- [ ] Implement configuration validation.
-- [ ] Implement configuration precedence resolution.
-- [ ] Verify configuration through automated tests.
+- [x] Implement configuration validation.
+- [x] Implement configuration precedence resolution.
+- [x] Verify configuration through automated tests.
 
 ### Pipeline Identification
 
@@ -231,3 +231,12 @@
 - [ ] Platform monitoring integration.
 - [ ] Deployment automation.
 - [ ] Performance optimization.
+
+- [ ] Support explicit cross-environment data access.
+  - [ ] Allow reads from explicitly selected catalogs and storage locations.
+  - [ ] Allow writes to explicitly selected catalogs and storage locations.
+  - [ ] Retain the selected environment as the default.
+  - [ ] Respect native platform permissions.
+  - [ ] Record actual source and destination locations in operational records.
+  - [ ] Update configuration validation and precedence rules.
+  - [ ] Update architectural decisions and automated tests.

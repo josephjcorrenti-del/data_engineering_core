@@ -168,3 +168,24 @@ No additional configuration removal syntax is introduced.
 - Decision 015 - Native Spark Integration.
 - Decision 016 - Audit Collection and Performance.
 - Decision 018 - Pipeline Configuration Contract.
+
+## Configuration Resolution Interface
+
+The core exposes `configuration.resolve_configuration()` to resolve
+project, environment and pipeline configuration.
+
+The resolver:
+
+- Performs structural validation before resolution.
+- Applies configuration precedence and format-specific defaults.
+- Resolves logging and auditing settings.
+- Supports execution-level audit overrides.
+- Supports caller-provided logical datasets.
+- Performs effective configuration validation.
+- Returns a new dictionary without modifying the original configuration.
+
+The resolved configuration contains separate project, environment,
+pipeline, logging and audit sections.
+
+Cross-environment reads and writes are currently restricted.
+Expanded cross-environment access is deferred to the backlog.
