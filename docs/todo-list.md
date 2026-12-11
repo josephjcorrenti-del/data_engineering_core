@@ -122,18 +122,18 @@
 
 ### Data Persistence
 
-- [ ] Define initial write interface.
+- [x] Define initial write interface.
 - [ ] Implement basic write functionality.
-  - [ ] Support writing named datasets to files.
-  - [ ] Support writing named datasets to managed Delta tables.
-  - [ ] Support native Spark parameters and options.
-  - [ ] Establish default overwrite behavior.
+  - [x] Support writing named datasets to files.
+  - [x] Support writing named datasets to managed Delta tables.
+  - [x] Support native Spark parameters and options.
+  - [x] Establish default overwrite behavior.
   - [ ] Protect existing destination schemas.
-  - [ ] Separate persistence from manipulation logic.
+  - [x] Separate persistence from manipulation logic.
   - [ ] Integrate application logging.
   - [ ] Integrate operational auditing.
   - [ ] Integrate error handling.
-  - [ ] Verify write functionality through automated tests.
+  - [x] Verify write functionality through automated tests.
 
 ### Pipeline Execution
 
