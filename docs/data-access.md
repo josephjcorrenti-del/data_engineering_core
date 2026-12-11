@@ -73,3 +73,16 @@ cross-environment access are tracked in the backlog.
 - Decision 014 - Environment Configuration.
 - Decision 015 - Native Spark Integration.
 - Decision 018 - Pipeline Configuration Contract.
+
+## Shared Temporary View Registration
+
+Configured input datasets are registered through
+view.register.
+
+This interface is shared with SQL manipulation.
+
+Direct reader functions return DataFrames without
+automatically registering temporary views.
+
+Temporary view lifecycle management is coordinated
+through pipeline execution.

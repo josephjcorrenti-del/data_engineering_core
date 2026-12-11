@@ -135,10 +135,25 @@
   - [ ] Integrate error handling.
   - [x] Verify write functionality through automated tests.
 
+### Data Manipulation
+
+- [x] Resolve repository-relative SQL file locations.
+- [x] Define initial manipulation interface.
+- [ ] Implement basic SQL manipulation functionality.
+  - [x] Load standalone SQL files.
+  - [x] Execute SQL transformations.
+  - [x] Expose named intermediate datasets.
+  - [x] Support ordered manipulation steps.
+  - [x] Avoid unnecessary intermediate persistence.
+  - [ ] Integrate application logging.
+  - [ ] Integrate operational auditing.
+  - [ ] Integrate error handling.
+  - [x] Verify manipulation functionality through automated tests.
+
 ### Pipeline Execution
 
 - [ ] Define initial pipeline execution interface.
-- [ ] Coordinate reading and writing.
+- [ ] Coordinate reading, manipulation and writing.
 - [ ] Support independent processing stages.
 - [ ] Establish execution logging.
 - [ ] Establish execution status tracking.
@@ -164,21 +179,6 @@
 - [ ] Verify initial Bronze ingestion in pigeon_research.
 
 ## Phase 2 - Core Expansion
-
-### Data Manipulation
-
-- [ ] Resolve repository-relative SQL file locations.
-- [ ] Define initial manipulation interface.
-- [ ] Implement basic SQL manipulation functionality.
-  - [ ] Load standalone SQL files.
-  - [ ] Execute SQL transformations.
-  - [ ] Expose named intermediate datasets.
-  - [ ] Support ordered manipulation steps.
-  - [ ] Avoid unnecessary intermediate persistence.
-  - [ ] Integrate application logging.
-  - [ ] Integrate operational auditing.
-  - [ ] Integrate error handling.
-  - [ ] Verify manipulation functionality through automated tests.
 
 ### Pipeline Expansion
 

@@ -12,7 +12,7 @@ import json as _json
 from pathlib import Path
 from typing import Any
 
-from data_engineering_core import location
+from data_engineering_core import location, view
 
 
 def file(
@@ -93,7 +93,7 @@ def inputs(
             )
             dataframe = table(spark, table_name, **parameters)
 
-        dataframe.createOrReplaceTempView(name)
+        view.register(dataframe, name)
         datasets[name] = dataframe
 
     return datasets
