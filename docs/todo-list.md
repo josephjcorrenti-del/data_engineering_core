@@ -109,16 +109,16 @@
 
 ### Data Access
 
-- [ ] Define initial data access interface.
+- [x] Define initial data access interface.
 - [ ] Implement basic read functionality.
-  - [ ] Support reading files.
-  - [ ] Support reading catalog tables.
-  - [ ] Support named input datasets.
-  - [ ] Support native Spark parameters and options.
+  - [x] Support reading files.
+  - [x] Support reading catalog tables.
+  - [x] Support named input datasets.
+  - [x] Support native Spark parameters and options.
   - [ ] Integrate application logging.
   - [ ] Integrate operational auditing.
   - [ ] Integrate error handling.
-  - [ ] Verify read functionality through automated tests.
+  - [x] Verify read functionality through automated tests.
 
 ### Data Persistence
 
@@ -240,3 +240,8 @@
   - [ ] Record actual source and destination locations in operational records.
   - [ ] Update configuration validation and precedence rules.
   - [ ] Update architectural decisions and automated tests.
+
+- [ ] Expand native Spark method support.
+  - [ ] Support configurable DataFrame repartition and coalesce operations.
+  - [ ] Evaluate dynamic invocation of native reader and writer methods.
+  - [ ] Preserve native Spark behavior and developer flexibility.

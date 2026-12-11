@@ -1,0 +1,75 @@
+# Data Access
+
+## Purpose
+
+Provide reusable data access through native Spark interfaces
+without imposing project-specific processing requirements.
+
+## Public Interface
+
+| Function | Responsibility |
+| --- | --- |
+| read.file | Read any native Spark file format |
+| read.csv | Read CSV data |
+| read.json | Read JSON data |
+| read.parquet | Read Parquet data |
+| read.delta | Read Delta data |
+| read.table | Read a catalog table |
+| read.inputs | Process configured input datasets |
+| read.json_as_dict | Read a local JSON object |
+
+Spark readers return DataFrames.
+
+Format-specific readers delegate to the general file reader.
+
+## Native Spark Integration
+
+The Spark session is supplied by the caller.
+
+Native reader options and parameters are passed through
+to Spark. The core does not maintain an exhaustive
+registry of supported formats or options.
+
+Native Spark exceptions propagate to the caller.
+
+## Location Resolution
+
+Configured file locations are resolved against the
+environment storage root.
+
+Configured table locations are resolved against the
+environment catalog.
+
+Shared location resolution is provided by location.py.
+
+Direct reader calls accept physical locations.
+
+## Configured Inputs
+
+read.inputs consumes resolved pipeline configuration.
+
+Each configured input is read and registered as a
+temporary Spark view using its logical dataset name.
+
+The function returns a dictionary of named DataFrames.
+
+Omitted or empty input definitions return an empty
+dictionary.
+
+## Remaining Integration
+
+- Application logging.
+- Operational auditing.
+- Error handling.
+- Execution-scoped temporary view lifecycle.
+- Databricks integration verification.
+
+Expanded native Spark method support and explicit
+cross-environment access are tracked in the backlog.
+
+## Governing Decisions
+
+- Decision 012 - SQL-First Data Processing.
+- Decision 014 - Environment Configuration.
+- Decision 015 - Native Spark Integration.
+- Decision 018 - Pipeline Configuration Contract.
