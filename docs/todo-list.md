@@ -152,16 +152,16 @@
 
 ### Pipeline Execution
 
-- [ ] Define initial pipeline execution interface.
-- [ ] Coordinate reading, manipulation and writing.
-- [ ] Support independent processing stages.
+- [x] Define initial pipeline execution interface.
+- [x] Coordinate reading, manipulation and writing.
+- [x] Support independent processing stages.
 - [ ] Establish execution logging.
-- [ ] Establish execution status tracking.
+- [x] Establish execution status tracking.
 - [ ] Establish execution metadata reporting.
-- [ ] Establish failure propagation.
+- [x] Establish failure propagation.
 - [ ] Establish temporary dataset lifecycle.
 - [ ] Verify JSON-driven pipeline execution.
-- [ ] Verify pipeline execution through automated tests.
+- [x] Verify pipeline execution through automated tests.
 
 ### Integration and Distribution
 
