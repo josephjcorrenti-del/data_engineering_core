@@ -92,6 +92,15 @@ Temporary views are not automatically removed.
 
 Execution-scoped isolation and cleanup remain outstanding.
 
+## Integration Status
+
+Configuration-driven Bronze ingestion and Silver SQL
+transformation have been demonstrated in Databricks
+using synthetic data in the pigeon_research project.
+
+Additional integration and operational capabilities
+remain under development.
+
 ## Remaining Integration
 
 - Execution logging.
@@ -99,7 +108,7 @@ Execution-scoped isolation and cleanup remain outstanding.
 - Failure metadata reporting.
 - Secondary reporting failure protection.
 - Temporary dataset lifecycle management.
-- Databricks integration verification.
+- Remaining Databricks integration verification.
 
 ## Governing Decisions
 
@@ -109,3 +118,9 @@ Execution-scoped isolation and cleanup remain outstanding.
 - Decision 019 - Pipeline Identification and Execution Metadata.
 - Decision 021 - Error Handling and Reporting.
 - Decision 023 - Dataset Lifecycle and Persistence.
+- Decision 025 - Pipeline Execution and Coordination.
+
+## Getting Started
+
+See [Getting Started](getting-started.md) for installation,
+configuration and a complete pipeline example.

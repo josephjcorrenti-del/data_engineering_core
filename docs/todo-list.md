@@ -74,6 +74,9 @@
   - [ ] Capture operation durations.
   - [ ] Support exception logging.
   - [ ] Verify logging through automated tests.
+- [ ] Establish logging initialization and shutdown.
+- [ ] Support hierarchical logger level configuration.
+- [ ] Document how developers access and read application logs.
 
 ### Error Handling
 
@@ -98,6 +101,13 @@
 - [ ] Establish configurable audit persistence.
 - [ ] Establish audit failure behavior.
 - [ ] Verify audit functionality through automated tests.
+- [ ] Support configurable aggregation metrics.
+  - [ ] Sum.
+  - [ ] Minimum.
+  - [ ] Maximum.
+  - [ ] Average.
+- [ ] Distinguish unavailable metrics from zero values.
+- [ ] Support optional destination verification.
 
 ### Source Provenance
 
@@ -106,6 +116,9 @@
 - [ ] Support UTC acquisition timestamps.
 - [ ] Establish provenance location resolution.
 - [ ] Verify provenance functionality through automated tests.
+- [ ] Support independent source provenance recording.
+- [ ] Support association with pipeline execution identifiers.
+- [ ] Support configurable provenance persistence.
 
 ### Data Access
 
@@ -177,6 +190,16 @@
 - [ ] Package core for consumption by a domain project.
 - [ ] Verify consumption by pigeon_research.
 - [ ] Verify initial Bronze ingestion in pigeon_research.
+
+### Developer Onboarding
+
+- [ ] Reconcile temporary and permanent architectural decisions.
+- [ ] Review documentation against implemented functionality.
+- [ ] Establish Getting Started documentation.
+- [ ] Document cross-platform development setup.
+- [ ] Document Databricks installation and execution.
+- [ ] Document a working configuration-driven pipeline.
+- [ ] Update README and documentation navigation.
 
 ## Phase 2 - Core Expansion
 

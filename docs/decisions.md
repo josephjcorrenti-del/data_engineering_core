@@ -21,6 +21,11 @@ Core responsibilities include:
 
 The core shall not contain domain-specific business logic.
 
+- The core shall provide reusable capabilities rather than
+  impose unnecessary project-independent processing policies.
+- The consuming project shall determine how those capabilities
+  are configured and used.
+
 ## 002 - Technology-Independent Naming
 
 - Repository and package names shall describe functional
@@ -29,6 +34,16 @@ The core shall not contain domain-specific business logic.
   the core package boundary.
 - Additional platform abstractions shall not be introduced
   without a demonstrated requirement.
+
+- Generic Spark processing shall remain separate from
+  platform-specific integration.
+- Databricks-specific authentication, administration, utilities,
+  initialization, storage integration and operational metrics
+  shall belong to platform integration.
+- Generic Spark functionality shall not require a
+  Databricks-specific abstraction.
+- Portability shall not unnecessarily restrict access to
+  native platform capabilities.
 
 ## 003 - Execution Platform
 
@@ -59,6 +74,16 @@ The core shall not contain domain-specific business logic.
   without imposing project-specific reporting requirements.
 - Physical storage locations, retention policies and domain-specific
   data quality requirements shall be defined by the consuming project.
+
+- Guardrails shall be configurable capabilities provided
+  by the core and selected by the consuming project.
+- The core shall enforce configured policies and its
+  public interface contracts.
+- Native platform permissions shall remain applicable.
+- Schema protection, schema evolution, data quality,
+  auditing, environment access, persistence, partitioning,
+  retention and monitoring policies shall remain
+  project-controlled where applicable.
 
 ## 006 - Development and Version Control
 
@@ -123,6 +148,17 @@ Credentials shall never be committed to source control.
 - A TODO item shall not be marked complete until its
   acceptance requirements have been satisfied.
 
+- Development shall favor coherent, maintainable implementations
+  over unnecessary fragmentation of related functionality.
+- Speculative abstractions, redundant validation and
+  unnecessary restrictions shall be avoided.
+- Operational capabilities shall be developed against
+  working data processing functionality.
+- Known implementation limitations shall remain visible
+  in the development roadmap.
+- Architectural decisions shall be reconciled when practical
+  implementation demonstrates a better approach.
+
 ## 011 - Logging and Operational Auditing
 
 - Application logging, operational auditing and platform monitoring
@@ -173,8 +209,8 @@ Credentials shall never be committed to source control.
 
 ## 012 - SQL-First Data Processing
 
-- Spark SQL shall be the preferred interface for reading,
-  writing, transforming and modifying data.
+- Spark SQL shall be the preferred language for data
+  transformation and manipulation.
 - Reading, manipulation and writing shall be separate
   logical responsibilities.
 - Reading, manipulation and writing shall be independently
@@ -202,9 +238,23 @@ Credentials shall never be committed to source control.
   a demonstrated advantage.
 - Unnecessary intermediate computation and persistence
   shall be avoided.
-- The exact configuration schema and execution interfaces
-  shall be established through practical validation
-  before implementation.
+- Configuration schemas and execution interfaces shall
+  evolve through practical validation.
+
+- SQL-first does not mean SQL-only.
+- Spark DataFrames shall provide the standard dataset
+  representation throughout Spark processing.
+- Named dataset collections shall use Python dictionaries
+  containing DataFrames.
+- SparkSession objects shall be supplied explicitly
+  where required.
+- Named DataFrames may be registered as temporary views
+  for SQL processing.
+- Native Spark and Python functionality shall remain
+  available to developers.
+- Supporting functionality such as configuration, source
+  acquisition, logging, provenance and execution metadata
+  shall not be required to use DataFrames.
 
 ## 013 - Automated Testing Standards
 
@@ -287,6 +337,18 @@ Credentials shall never be committed to source control.
 - Project directory organization shall remain independent
   of physical data storage organization.
 
+- Configuration serialization and configuration processing
+  shall remain separate responsibilities.
+- Python dictionaries shall provide the standard
+  in-memory configuration representation.
+- Additional configuration loaders may be introduced
+  independently of configuration resolution, precedence
+  and validation.
+- Explicit cross-environment access may be supported
+  subject to native platform permissions.
+- The selected environment shall remain the default
+  when no explicit alternative is supplied.
+
 ## 015 - Native Spark Integration
 
 - Read and write operations shall be constructed dynamically
@@ -327,6 +389,20 @@ Credentials shall never be committed to source control.
   non-Spark objects where appropriate.
 - Configuration loading shall reuse the general-purpose
   reader functionality without requiring a Spark session.
+
+- Native parameters and options shall be passed through
+  wherever supported by the underlying interface.
+- The core shall not maintain exhaustive registries of
+  native parameters, options or supported formats.
+- Format-specific convenience functions shall delegate
+  to general-purpose implementations where practical.
+- Developers should not require core modifications for
+  ordinary native parameter and option usage.
+- Additional native methods may be supported as actual
+  requirements arise.
+- Dynamic method invocation is not an initial requirement.
+- Spark-specific type annotations may be introduced without
+  requiring a local Spark installation for ordinary unit tests.
 
 ## 016 - Audit Collection and Performance
 
@@ -410,7 +486,8 @@ Credentials shall never be committed to source control.
 
 ## 018 - Pipeline Configuration Contract
 
-- Pipeline configuration shall use standard JSON.
+- JSON shall be the initial supported pipeline
+  configuration file format.
 - Each pipeline shall have a required name and may have
   an optional description.
 - Input definitions shall use a named object identified
@@ -440,7 +517,8 @@ Credentials shall never be committed to source control.
 - Environment-specific defaults shall override applicable
   project-wide defaults.
 - Explicit pipeline and operation values shall override
-  applicable defaults without changing the selected environment.
+  applicable defaults without silently changing the
+  selected environment.
 - Native Spark behavior shall be retained where no applicable
   configuration value or framework default exists.
 - Configuration properties and extension mechanisms shall
@@ -486,8 +564,17 @@ Credentials shall never be committed to source control.
   any applicable operation attribute.
 - Required operation attributes shall be validated after
   configuration precedence resolution.
-- Inherited operation attributes shall respect the
-  selected environment and its configuration boundaries.
+- Inherited operation attributes shall use the selected
+  environment unless an alternative is explicitly configured.
+
+- Configuration validation shall enforce the framework
+  contract independently of its serialization format.
+- Configuration and execution metadata shall use Python
+  dictionaries.
+- Established framework defaults shall remain overridable
+  where the configuration contract permits.
+- Additional defaults shall not be introduced without
+  a demonstrated requirement.
 
 ## 019 - Pipeline Identification and Execution Metadata
 
@@ -583,6 +670,11 @@ Credentials shall never be committed to source control.
 - Custom exception hierarchies shall require a demonstrated
   implementation need.
 
+- Native exceptions shall propagate unless additional
+  handling provides demonstrated operational value.
+- Error reporting shall supplement rather than replace
+  native exception behavior.
+
 ## 022 - Source Provenance
 
 - The core shall define a standard JSON contract for
@@ -637,8 +729,8 @@ Credentials shall never be committed to source control.
   unless explicitly transformed.
 - Creating a new destination shall not require unnecessary
   schema conversion.
-- Existing destination schema changes shall require
-  explicit authorization.
+- Destination schema changes shall follow configured
+  project policies and native platform behavior.
 - Automatic schema evolution shall not be enabled by default.
 - File persistence shall respect native Spark output
   behavior without requiring single-file output or
@@ -659,6 +751,12 @@ Credentials shall never be committed to source control.
   appropriately logged.
 - Required historical data preservation shall remain
   distinct from physical storage version retention.
+
+- Managed Delta persistence shall be a default rather
+  than a permanent restriction on supported table types.
+- Destination schema protection shall be configurable.
+- The core shall provide schema protection mechanisms
+  without imposing unnecessary project-independent policies.
 
 ## 024 - Comments and Documentation Standards
 
@@ -691,3 +789,35 @@ Credentials shall never be committed to source control.
 - Git shall remain the authoritative modification history.
 - Architectural reasoning shall remain documented in
   project decisions.
+
+## 025 - Pipeline Execution and Coordination
+
+- The pipeline module shall provide the public interface
+  for configuration preparation and pipeline coordination.
+- Configuration preparation shall remain independently
+  executable through pipeline.prepare.
+- Processing coordination shall remain independently
+  executable through pipeline.execute.
+- Complete pipeline execution shall be coordinated
+  through pipeline.run.
+- Configuration preparation shall succeed before
+  data processing begins.
+- Processing shall execute in read, manipulate and
+  write order.
+- Individual processing stages shall remain optional.
+- Omitted or empty processing stages shall be skipped.
+- Complete pipeline execution shall require at least
+  one configured processing operation.
+- Independent processing functions may perform no work
+  when no applicable operations are supplied.
+- Caller-provided DataFrames shall be supported.
+- Execution lifecycle management shall remain separate
+  from individual processing operations.
+- Successful execution shall make execution metadata
+  and named datasets available to the caller.
+- Processing failures shall stop subsequent operations
+  and propagate the original exception.
+- Temporary dataset isolation and cleanup shall not
+  interfere with unrelated caller-owned datasets.
+- Operational reporting shall be integrated without
+  unnecessarily coupling individual processing modules.
