@@ -1,0 +1,232 @@
+# Application Logging
+
+Application logging records technical processing activity independently
+of operational auditing, error reporting and source provenance.
+
+The core uses the Python standard logging library and structured JSON
+records. Logging does not require additional Spark actions.
+
+## Configuration
+
+Logging settings may be supplied through project, environment and
+pipeline configuration.
+
+```json
+{
+    "logging": {
+        "level": "INFO",
+        "console": true,
+        "persistent": false,
+        "capture_parameters": false,
+        "levels": {
+            "read": "DEBUG",
+            "configuration": "WARNING"
+        }
+    }
+}
+```
+
+Settings follow the established configuration precedence.
+
+| Property | Default | Description |
+| --- | --- | --- |
+| level | INFO | Default logging level |
+| console | true | Enable console output |
+| persistent | false | Enable persistent JSON Lines output |
+| capture_parameters | false | Capture selected input parameters |
+| levels | Empty | Namespace-specific logging levels |
+
+The most specific configured namespace takes precedence.
+
+## Pipeline Execution
+
+The pipeline initializes its logging session before preparing
+configuration. Preparation records are buffered until effective
+logging settings and execution metadata are available.
+
+Records are then emitted using the resolved configuration.
+
+The logging session releases its owned handlers when processing
+completes or fails.
+
+## Independent Operations
+
+Core processing functions may be executed independently.
+
+A consuming application can initialize logging explicitly:
+
+```python
+from data_engineering_core import application_logging, read
+
+config = {
+    "logging": {
+        "level": "INFO",
+        "console": True,
+        "capture_parameters": True,
+    }
+}
+
+with application_logging.session(config):
+    dataframe = read.csv(spark, "measurements.csv")
+```
+
+Without an explicit logging session, instrumented core functions use
+the consuming application's existing Python logging configuration.
+
+## Operation Instrumentation
+
+The reusable instrument decorator captures elapsed duration, operation
+identity, status and exception information.
+
+```python
+from data_engineering_core.application_logging import instrument
+
+@instrument(parameters=("batch_size", "options.header"))
+def process(batch_size, options):
+    return batch_size
+```
+
+Functions retain their original arguments, return values and exceptions.
+
+Parameter capture is disabled by default. Only explicitly selected
+parameters are eligible for capture.
+
+Selected values may include scalar values, paths, lists, tuples and
+dictionaries. Arbitrary objects are not inspected or serialized.
+
+Nested dictionary entries can be selected using dot-separated names.
+
+Sensitive parameter names receive basic redaction. Developers remain
+responsible for excluding sensitive values, including credentials
+embedded in strings, paths or URLs.
+
+## Duration Semantics
+
+Durations are measured using a monotonic performance counter and
+reported in milliseconds.
+
+Both successful and failed operations report durations.
+
+Spark operations may be evaluated lazily. Reported duration represents
+the actual elapsed time of the instrumented Python operation, not
+necessarily the total Spark processing time.
+
+Nested operation durations overlap and must not be summed to calculate
+total pipeline duration.
+
+## Log Record Schema
+
+Records may contain:
+
+- UTC timestamp.
+- Logging level.
+- Logger name.
+- Message.
+- Project, pipeline and environment.
+- Execution and correlation identifiers.
+- Operation name.
+- Operation status.
+- Duration in milliseconds.
+- Selected input parameters.
+- Exception type and stack frames.
+
+Execution-specific fields are included when execution metadata is
+available.
+
+Exception messages and source-code contents are not automatically
+included in structured exception records.
+
+## Persistent Storage
+
+Persistent logging requires an environment operations.logs location.
+
+For example:
+
+```json
+{
+    "storage_root": "/Volumes/sandbox",
+    "operations": {
+        "logs": "operations/logs"
+    }
+}
+```
+
+Files follow this convention:
+
+    <storage_root>/<operations.logs>/<YYYYMMDD>/<execution_id>.jsonl
+
+Each file contains one JSON record per line.
+
+The consuming project owns physical storage, access permissions and
+retention policies.
+
+## Reading Logs
+
+Local command-line example:
+
+```bash
+cat operations/logs/20261214/*.jsonl
+```
+
+Formatted JSON output using jq, if installed:
+
+```bash
+jq . operations/logs/20261214/*.jsonl
+```
+
+Display operation durations:
+
+```bash
+jq '{operation, status, duration_ms}' \
+    operations/logs/20261214/*.jsonl
+```
+
+Display failed operations:
+
+```bash
+jq 'select(.status == "failed")' \
+    operations/logs/20261214/*.jsonl
+```
+
+Python example:
+
+```python
+import json
+from pathlib import Path
+
+with Path("execution.jsonl").open(encoding="utf-8") as file:
+    for line in file:
+        record = json.loads(line)
+        print(record["timestamp"], record["message"])
+```
+
+Databricks SQL example:
+
+```sql
+SELECT
+    timestamp,
+    level,
+    operation,
+    status,
+    duration_ms
+FROM json.`/Volumes/sandbox/operations/logs/20261214/*.jsonl`
+ORDER BY timestamp;
+```
+
+Databricks persistent storage compatibility must be verified on the
+target compute and Unity Catalog volume.
+
+## Limitations
+
+- Logging context applies to the current Python execution context.
+- Spark executor logging is separate from Python driver logging.
+- Explicit external logger settings can affect record availability.
+- Namespace-specific filtering within a logging session is handled
+  by the execution logging router.
+- Parameter values captured before effective configuration is
+  available are not reconstructed retrospectively.
+- Application logging does not guarantee redaction of sensitive
+  values in arbitrary application messages.
+- Structured error persistence and operational auditing are separate
+  core capabilities.
+- Logging is not a substitute for native platform monitoring.

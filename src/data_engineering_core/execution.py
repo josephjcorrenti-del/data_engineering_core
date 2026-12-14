@@ -8,12 +8,15 @@
 
 """Manage pipeline execution metadata."""
 
+from data_engineering_core.application_logging import instrument
+
 from datetime import UTC, datetime
 from importlib.metadata import version
 from typing import Any
 from uuid import uuid4
 
 
+@instrument()
 def start(
     configuration: dict[str, Any],
     environment: str,
@@ -42,12 +45,14 @@ def start(
     }
 
 
+@instrument()
 def success(metadata: dict[str, Any]) -> None:
     """Record successful completion of an execution."""
     metadata["end_time"] = datetime.now(UTC).isoformat()
     metadata["status"] = "success"
 
 
+@instrument()
 def failure(metadata: dict[str, Any]) -> None:
     """Record unsuccessful completion of an execution."""
     metadata["end_time"] = datetime.now(UTC).isoformat()

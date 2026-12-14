@@ -8,6 +8,8 @@
 
 """Public interface for reusable read operations."""
 
+from data_engineering_core.application_logging import instrument
+
 import json as _json
 from pathlib import Path
 from typing import Any
@@ -15,6 +17,17 @@ from typing import Any
 from data_engineering_core import location, view
 
 
+@instrument(
+    parameters=(
+        "path",
+        "format",
+        "options.header",
+        "options.delimiter",
+        "options.inferSchema",
+        "options.encoding",
+        "options.mode",
+    )
+)
 def file(
     spark: Any,
     path: str,
@@ -31,26 +44,31 @@ def file(
     )
 
 
+@instrument()
 def csv(spark: Any, path: str, **parameters: Any) -> Any:
     """Read CSV data as a Spark DataFrame."""
     return file(spark, path, "csv", **parameters)
 
 
+@instrument()
 def json(spark: Any, path: str, **parameters: Any) -> Any:
     """Read JSON data as a Spark DataFrame."""
     return file(spark, path, "json", **parameters)
 
 
+@instrument()
 def parquet(spark: Any, path: str, **parameters: Any) -> Any:
     """Read Parquet data as a Spark DataFrame."""
     return file(spark, path, "parquet", **parameters)
 
 
+@instrument()
 def delta(spark: Any, path: str, **parameters: Any) -> Any:
     """Read Delta data as a Spark DataFrame."""
     return file(spark, path, "delta", **parameters)
 
 
+@instrument(parameters=("name",))
 def table(
     spark: Any,
     name: str,
@@ -64,6 +82,7 @@ def table(
     ).table(name)
 
 
+@instrument()
 def inputs(
     spark: Any,
     configuration: dict[str, Any],
@@ -99,6 +118,7 @@ def inputs(
     return datasets
 
 
+@instrument(parameters=("path", "encoding"))
 def json_as_dict(
     path: str | Path,
     encoding: str = "utf-8",

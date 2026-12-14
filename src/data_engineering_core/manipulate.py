@@ -8,12 +8,15 @@
 
 """Public interface for reusable SQL manipulation operations."""
 
+from data_engineering_core.application_logging import instrument
+
 from pathlib import Path
 from typing import Any
 
 from data_engineering_core import view
 
 
+@instrument()
 def sql(
     spark: Any,
     statement: str,
@@ -23,6 +26,7 @@ def sql(
     return spark.sql(statement, **parameters)
 
 
+@instrument(parameters=("path", "encoding"))
 def sql_file(
     spark: Any,
     path: str | Path,
@@ -34,6 +38,7 @@ def sql_file(
     return sql(spark, statement, **parameters)
 
 
+@instrument()
 def steps(
     spark: Any,
     configuration: dict[str, Any],

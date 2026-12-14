@@ -77,6 +77,12 @@
 - [ ] Establish logging initialization and shutdown.
 - [ ] Support hierarchical logger level configuration.
 - [ ] Document how developers access and read application logs.
+- [ ] Establish reusable operation instrumentation.
+- [ ] Capture durations for successful and failed operations.
+- [ ] Support optional input parameter capture.
+- [ ] Support selective parameter capture.
+- [ ] Prevent sensitive parameter disclosure.
+- [ ] Preserve native function behavior during instrumentation.
 
 ### Error Handling
 

@@ -204,8 +204,28 @@ Credentials shall never be committed to source control.
 - Structured JSON formatting and filename generation shall remain core responsibilities.
 - Logging shall support hierarchical logger names.
 - Logging levels may be configured by logical namespace.
-- Logger level inheritance shall use native Python
-  logging functionality.
+- Named loggers shall use the native Python logging library.
+- Execution-specific logging levels shall follow hierarchical
+  namespace inheritance without requiring separate global logger
+  settings for each execution.
+- Instrumented operations shall capture elapsed durations for
+  successful and failed execution.
+- Duration measurement shall not force Spark evaluation.
+- Reusable instrumentation shall preserve native function
+  arguments, return values and exceptions.
+- Input parameter capture shall be configurable and disabled
+  by default.
+- Developers shall explicitly select parameters eligible for
+  capture.
+- Parameter capture shall support selected structured values
+  without inspecting arbitrary processing objects.
+- Logging failures shall not obscure original processing exceptions.
+- Execution logging shall isolate records belonging to separate
+  execution contexts.
+- Persistent application logs shall use JSON Lines with
+  execution-specific filenames.
+- Pipeline preparation records shall be retained until effective
+  logging configuration is available.
 
 ## 012 - SQL-First Data Processing
 

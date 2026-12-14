@@ -8,6 +8,11 @@
 
 """Configuration loading and validation functionality."""
 
+from data_engineering_core.application_logging import (
+    instrument,
+    validate_level,
+)
+
 
 from collections.abc import Collection
 from copy import deepcopy
@@ -37,6 +42,7 @@ _CORE_DEFAULTS: dict[str, Any] = {
 }
 
 
+@instrument(parameters=('path',))
 def load(path: str | Path) -> dict[str, Any]:
     """Load a JSON configuration file."""
 
@@ -111,11 +117,13 @@ def _validate_logging(config: dict[str, Any]) -> None:
             "console": bool,
             "persistent": bool,
             "levels": dict,
+            "capture_parameters": bool,
         },
     )
 
     if "level" in config:
         _validate_nonempty_string(config["level"], "logging.level")
+        validate_level(config["level"])
 
     for namespace, level in config.get("levels", {}).items():
         _validate_nonempty_string(namespace, "logging namespace")
@@ -126,6 +134,7 @@ def _validate_logging(config: dict[str, Any]) -> None:
             )
 
         _validate_nonempty_string(level, f"logging.levels.{namespace}")
+        validate_level(level)
 
 
 def _validate_audit(config: dict[str, Any]) -> None:
@@ -224,6 +233,7 @@ def _validate_defaults(config: dict[str, Any]) -> None:
             )
 
 
+@instrument()
 def validate_project(config: dict[str, Any]) -> None:
     """Validate the project configuration structure."""
 
@@ -267,6 +277,7 @@ def validate_project(config: dict[str, Any]) -> None:
         _validate_defaults(config["defaults"])
 
 
+@instrument()
 def validate_environment(config: dict[str, Any]) -> None:
     """Validate the environment configuration structure."""
 
@@ -314,6 +325,7 @@ def validate_environment(config: dict[str, Any]) -> None:
         _validate_audit(config["audit"])
 
 
+@instrument()
 def validate_pipeline(config: dict[str, Any]) -> None:
     """Validate the pipeline configuration structure."""
 
@@ -640,6 +652,7 @@ def _resolve_audit(
     return result
 
 
+@instrument()
 def resolve_configuration(
     project: dict[str, Any],
     environment: dict[str, Any],
@@ -905,6 +918,7 @@ def _validate_operational_storage(
         )
 
 
+@instrument()
 def validate_effective_configuration(
     config: dict[str, Any],
     *,

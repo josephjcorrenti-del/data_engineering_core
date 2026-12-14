@@ -8,11 +8,14 @@
 
 """Public interface for reusable write operations."""
 
+from data_engineering_core.application_logging import instrument
+
 from typing import Any
 
 from data_engineering_core import location
 
 
+@instrument(parameters=("path", "format", "mode"))
 def file(
     dataframe: Any,
     path: str,
@@ -31,26 +34,31 @@ def file(
     )
 
 
+@instrument()
 def csv(dataframe: Any, path: str, **parameters: Any) -> None:
     """Write a DataFrame as CSV."""
     file(dataframe, path, "csv", **parameters)
 
 
+@instrument()
 def json(dataframe: Any, path: str, **parameters: Any) -> None:
     """Write a DataFrame as JSON."""
     file(dataframe, path, "json", **parameters)
 
 
+@instrument()
 def parquet(dataframe: Any, path: str, **parameters: Any) -> None:
     """Write a DataFrame as Parquet."""
     file(dataframe, path, "parquet", **parameters)
 
 
+@instrument()
 def delta(dataframe: Any, path: str, **parameters: Any) -> None:
     """Write a DataFrame as Delta."""
     file(dataframe, path, "delta", **parameters)
 
 
+@instrument(parameters=("name", "format", "mode"))
 def table(
     dataframe: Any,
     name: str,
@@ -69,6 +77,7 @@ def table(
     )
 
 
+@instrument()
 def outputs(
     datasets: dict[str, Any],
     configuration: dict[str, Any],

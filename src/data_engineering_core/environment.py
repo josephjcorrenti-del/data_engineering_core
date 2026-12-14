@@ -8,10 +8,13 @@
 
 """Reusable environment selection functionality."""
 
+from data_engineering_core.application_logging import instrument
+
 from collections.abc import Collection
 from pathlib import Path
 
 
+@instrument()
 def resolve_environment(
     environment: str | None,
     available_environments: Collection[str],
@@ -27,6 +30,7 @@ def resolve_environment(
     return environment
 
 
+@instrument(parameters=('environment_name',))
 def resolve_environment_config(
     environment: str | None,
     config_directory: str | Path,

@@ -453,3 +453,77 @@ class TestRun:
 
         assert metadata["status"] == "failed"
         assert metadata["end_time"] is not None
+
+
+class TestPipelineLogging:
+
+    def test_complete_pipeline_logging(
+        self, stages, project_root, capsys
+    ):
+        result = pipeline.run(
+            MagicMock(),
+            project_root,
+            "config/project.json",
+            "dev",
+            "ingest.json",
+        )
+
+        output = capsys.readouterr().err
+
+        records = [
+            json.loads(line)
+            for line in output.splitlines()
+        ]
+
+        operations = {
+            record.get("operation")
+            for record in records
+        }
+
+        assert "pipeline.prepare" in operations
+        assert "pipeline.execute" in operations
+        assert "pipeline._run" in operations
+
+        execution_id = result["metadata"]["execution_id"]
+
+        assert all(
+            record["execution_id"] == execution_id
+            for record in records
+        )
+
+        assert all(
+            record["duration_ms"] >= 0
+            for record in records
+            if "operation" in record
+        )
+
+    def test_failed_preparation_logging(
+        self, stages, project_root, capsys
+    ):
+        with pytest.raises(ValueError):
+            pipeline.run(
+                MagicMock(),
+                project_root,
+                "config/project.json",
+                "unknown",
+                "ingest.json",
+            )
+
+        records = [
+            json.loads(line)
+            for line in capsys.readouterr().err.splitlines()
+        ]
+
+        assert any(
+            record.get("operation") == "pipeline.prepare"
+            and record.get("status") == "failed"
+            for record in records
+        )
+
+        assert any(
+            record.get("operation") == "pipeline._run"
+            and record.get("status") == "failed"
+            for record in records
+        )
+
+        assert stages.mock_calls == []

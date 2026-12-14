@@ -8,11 +8,14 @@
 
 """Prepare and execute configured data pipelines."""
 
+from data_engineering_core.application_logging import instrument
+
 from collections.abc import Collection
 from pathlib import Path
 from typing import Any
 
 from data_engineering_core import (
+    application_logging,
     configuration,
     environment,
     execution,
@@ -23,6 +26,7 @@ from data_engineering_core import (
 )
 
 
+@instrument(parameters=('environment_name',))
 def prepare(
     project_root: str | Path,
     project_config: str | Path,
@@ -61,6 +65,7 @@ def prepare(
     )
 
 
+@instrument()
 def execute(
     spark: Any,
     config: dict[str, Any],
@@ -106,6 +111,36 @@ def run(
     core_git_commit: str | None = None,
 ) -> dict[str, Any]:
     """Prepare and execute a complete pipeline."""
+    with application_logging.session():
+        return _run(
+            spark,
+            project_root,
+            project_config,
+            environment_name,
+            pipeline_config,
+            datasets=datasets,
+            audit_override=audit_override,
+            correlation_id=correlation_id,
+            project_git_commit=project_git_commit,
+            core_git_commit=core_git_commit,
+        )
+
+
+@instrument()
+def _run(
+    spark: Any,
+    project_root: str | Path,
+    project_config: str | Path,
+    environment_name: str,
+    pipeline_config: str | Path,
+    *,
+    datasets: dict[str, Any] | None = None,
+    audit_override: dict[str, Any] | None = None,
+    correlation_id: str | None = None,
+    project_git_commit: str | None = None,
+    core_git_commit: str | None = None,
+) -> dict[str, Any]:
+    """Execute the complete pipeline within its logging session."""
     config = prepare(
         project_root,
         project_config,
@@ -124,6 +159,8 @@ def run(
     )
 
     try:
+        application_logging.configure(config, metadata)
+
         results = execute(
             spark,
             config,
