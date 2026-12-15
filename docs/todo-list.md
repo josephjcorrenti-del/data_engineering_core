@@ -86,12 +86,15 @@
 
 ### Error Handling
 
-- [ ] Define standard JSON error schema.
-- [ ] Establish error filename and location resolution.
-- [ ] Implement reusable error reporting.
-- [ ] Preserve original exceptions.
-- [ ] Handle secondary error reporting failures.
-- [ ] Verify error handling through automated tests.
+- [x] Define standard JSON error schema.
+- [x] Establish error filename and location resolution.
+- [x] Implement reusable error reporting.
+- [x] Preserve original exceptions.
+- [x] Handle secondary error reporting failures.
+- [x] Verify error handling through automated tests.
+- [ ] Support structured error persistence for failures before
+  execution metadata initialization, where storage can be resolved.
+- [ ] Track successful, failed and unexecuted processing operations.
 
 ### Operational Auditing
 

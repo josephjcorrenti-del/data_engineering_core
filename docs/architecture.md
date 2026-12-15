@@ -133,11 +133,22 @@ using Unity Catalog volumes.
 
 See [Application Logging](application-logging.md).
 
-### Error Reporting - TBD
+### Error Reporting
 
-Structured error records that supplement native exceptions.
+Implemented through reusable structured error reporting with
+a versioned JSON contract, unique incident identifiers,
+execution metadata and native exception stack frames.
 
-Original exceptions remain available to callers.
+Pipeline failures generate structured error records when
+error storage is configured.
+
+Secondary reporting failures do not replace original
+processing exceptions.
+
+Error persistence and SQL access have been verified on
+Databricks using Unity Catalog volumes.
+
+See [Error Handling](error-handling.md).
 
 ### Operational Auditing - TBD
 

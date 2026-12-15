@@ -695,6 +695,16 @@ Credentials shall never be committed to source control.
 - Error reporting shall supplement rather than replace
   native exception behavior.
 
+- Error records shall use a versioned JSON contract and
+  unique error identifiers.
+- Error persistence shall be enabled by the configured
+  environment error storage location.
+- Error records shall use exclusive file creation.
+- Native exception messages shall not be automatically
+  persisted because they may contain sensitive information.
+- Error records shall use formatted JSON with one incident
+  per file.
+
 ## 022 - Source Provenance
 
 - The core shall define a standard JSON contract for
