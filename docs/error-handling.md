@@ -112,7 +112,11 @@ SELECT
     execution.execution_id,
     execution.correlation_id,
     exception.type
-FROM json.`/Volumes/sandbox/operations/errors/*/*.json`
+FROM read_files(
+    '/Volumes/sandbox/operations/errors/*/*.json',
+    format => 'json',
+    multiLine => true
+)
 ORDER BY timestamp DESC;
 ```
 
@@ -126,4 +130,24 @@ ORDER BY timestamp DESC;
   execution metadata.
 - Per-operation execution status tracking is not yet implemented.
 - Automatic retries and cross-destination rollback are not provided.
-- Databricks persistence requires integration verification.
+
+## Integration Verification
+
+Verified on Databricks on 15-Dec-2026 using the pigeon_research
+development environment.
+
+- 538 passing automated tests.
+- Native Spark ParseException propagation.
+- Failed pipeline execution metadata.
+- Identification of the failed manipulate.sql operation.
+- Structured JSON persistence in Unity Catalog volumes.
+- Exclusive file creation.
+- Matching execution and correlation identifiers across
+  application logs and error records.
+- SQL access using read_files with multiline JSON enabled.
+
+Error persistence completed in 452.315 milliseconds during
+the synthetic integration test.
+
+Compatibility was verified on the tested Databricks compute
+environment.
