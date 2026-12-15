@@ -113,10 +113,25 @@ Additional configuration loaders: TBD.
 
 ## Operational Architecture
 
-### Application Logging - TBD
+### Application Logging
 
-Native Python logging with configurable levels,
-structured JSON formatting and optional persistence.
+Implemented using the Python standard logging library with
+structured JSON Lines records, configurable hierarchical levels,
+console output and persistent storage.
+
+Reusable instrumentation captures successful and failed operation
+durations and optionally captures explicitly selected input parameters.
+
+Pipeline logging includes preparation records, execution identifiers
+and correlation identifiers.
+
+Execution-specific routing isolates cooperating Python execution
+contexts without requiring additional Spark actions.
+
+Persistent logging and SQL access have been verified in Databricks
+using Unity Catalog volumes.
+
+See [Application Logging](application-logging.md).
 
 ### Error Reporting - TBD
 

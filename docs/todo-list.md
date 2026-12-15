@@ -62,27 +62,27 @@
 
 ### Application Logging
 
-- [ ] Establish application logging.
-  - [ ] Define logging configuration.
-  - [ ] Establish named loggers.
-  - [ ] Support structured JSON log formatting.
-  - [ ] Establish default INFO level.
-  - [ ] Establish console logging.
-  - [ ] Support configurable persistent logging.
-  - [ ] Establish log filename and location resolution.
-  - [ ] Include execution and correlation identifiers.
-  - [ ] Capture operation durations.
-  - [ ] Support exception logging.
-  - [ ] Verify logging through automated tests.
-- [ ] Establish logging initialization and shutdown.
-- [ ] Support hierarchical logger level configuration.
-- [ ] Document how developers access and read application logs.
-- [ ] Establish reusable operation instrumentation.
-- [ ] Capture durations for successful and failed operations.
-- [ ] Support optional input parameter capture.
-- [ ] Support selective parameter capture.
-- [ ] Prevent sensitive parameter disclosure.
-- [ ] Preserve native function behavior during instrumentation.
+- [x] Establish application logging.
+  - [x] Define logging configuration.
+  - [x] Establish named loggers.
+  - [x] Support structured JSON log formatting.
+  - [x] Establish default INFO level.
+  - [x] Establish console logging.
+  - [x] Support configurable persistent logging.
+  - [x] Establish log filename and location resolution.
+  - [x] Include execution and correlation identifiers.
+  - [x] Capture operation durations.
+  - [x] Support exception logging.
+  - [x] Verify logging through automated tests.
+- [x] Establish logging initialization and shutdown.
+- [x] Support hierarchical logger level configuration.
+- [x] Document how developers access and read application logs.
+- [x] Establish reusable operation instrumentation.
+- [x] Capture durations for successful and failed operations.
+- [x] Support optional input parameter capture.
+- [x] Support selective parameter capture.
+- [x] Restrict parameter capture and redact known sensitive names.
+- [x] Preserve native function behavior during instrumentation.
 
 ### Error Handling
 

@@ -230,3 +230,31 @@ target compute and Unity Catalog volume.
 - Structured error persistence and operational auditing are separate
   core capabilities.
 - Logging is not a substitute for native platform monitoring.
+
+## Integration Verification
+
+Verified on Databricks on 15-Dec-2026 using the pigeon_research
+development environment and core commit 5247e72.
+
+- 518 passing automated tests.
+- Persistent JSON Lines storage in Unity Catalog volumes.
+- Successful Bronze and Silver pipeline execution.
+- Execution and correlation identifiers.
+- Configuration preparation records.
+- Operation durations and selective parameter capture.
+- Direct SQL access to persisted logs.
+- Native Spark ParseException logging and propagation.
+- Persistent exception records accessible through SQL.
+
+Initial synthetic integration measurements:
+
+| Pipeline | Duration (ms) | Log records |
+| --- | ---: | ---: |
+| integration.bronze | 11129.109 | 30 |
+| integration.silver | 4036.576 | 34 |
+
+These measurements are integration baselines, not production
+scalability benchmarks.
+
+Persistent logging compatibility was verified for the tested
+Databricks compute environment.
