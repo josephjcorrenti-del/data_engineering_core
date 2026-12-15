@@ -48,6 +48,21 @@ def validate_level(level: str) -> int:
     return levels[level.upper()]
 
 
+def exception_details(error: BaseException) -> dict[str, Any]:
+    """Serialize native exception information without sensitive contents."""
+    return {
+        "type": type(error).__name__,
+        "stack_trace": [
+            {
+                "file": frame.filename,
+                "line": frame.lineno,
+                "function": frame.name,
+            }
+            for frame in traceback.extract_tb(error.__traceback__)
+        ],
+    }
+
+
 class JsonFormatter(logging.Formatter):
     """Format application log records as JSON."""
 
@@ -76,19 +91,9 @@ class JsonFormatter(logging.Formatter):
                 result[name] = getattr(record, name)
 
         if record.exc_info and record.exc_info[0]:
-            result["exception"] = {
-                "type": record.exc_info[0].__name__,
-                "stack_trace": [
-                    {
-                        "file": frame.filename,
-                        "line": frame.lineno,
-                        "function": frame.name,
-                    }
-                    for frame in traceback.extract_tb(
-                        record.exc_info[2]
-                    )
-                ],
-            }
+            result["exception"] = exception_details(
+                record.exc_info[1]
+            )
 
         return json.dumps(
             result,

@@ -1,0 +1,129 @@
+# Error Handling
+
+The core preserves native exceptions and supplements them with
+application logging and structured error records.
+
+## Pipeline Behavior
+
+Invalid configuration fails before processing begins.
+
+Read, manipulation and write failures stop pipeline execution.
+Successful independent writes are not automatically rolled back.
+
+When processing fails after execution initialization, the pipeline:
+
+1. Marks execution metadata as failed.
+2. Creates a structured error record.
+3. Persists the record when error storage is configured.
+4. Propagates the original exception.
+
+Secondary error reporting failures do not replace the original
+processing exception.
+
+## Configuration
+
+The consuming project defines error storage in its environment
+configuration.
+
+```json
+{
+    "storage_root": "/Volumes/sandbox",
+    "operations": {
+        "errors": "operations/errors"
+    }
+}
+```
+
+Error persistence is independent of application logging levels.
+
+If no error storage location is configured, structured records
+can still be created and returned to independent callers.
+
+## Error Record Schema
+
+| Field | Description |
+| --- | --- |
+| schema_version | Error contract version |
+| error_id | Unique incident identifier |
+| timestamp | UTC error timestamp |
+| classification | Error classification |
+| operation | Applicable processing operation |
+| message | Safe diagnostic message |
+| execution | Execution metadata snapshot |
+| exception | Native exception type and stack frames |
+| details | Additional project-supplied information |
+
+Native exception messages are not automatically persisted.
+
+Developers must ensure that explicitly supplied messages and
+details do not contain sensitive information.
+
+## Storage
+
+Error records use the following naming convention:
+
+    <storage_root>/<operations.errors>/<YYYYMMDD>/
+        <execution_id>_<error_id>.json
+
+Each incident is stored separately. Existing incident files are
+not overwritten.
+
+Physical storage, permissions and retention remain the
+responsibility of the consuming project.
+
+## Independent Error Reporting
+
+```python
+from data_engineering_core import error_reporting
+
+record = error_reporting.report(
+    config,
+    metadata,
+    classification="data_quality",
+    operation="validate.measurements",
+    message="Invalid measurement count",
+    details={"invalid_count": 5},
+)
+```
+
+The common error schema supports technical and data quality
+records. Data quality rules and response policies are separate
+project-controlled capabilities.
+
+## Reading Errors
+
+Python example:
+
+```python
+import json
+
+record = json.loads(path.read_text(encoding="utf-8"))
+print(record["message"])
+```
+
+Databricks SQL example:
+
+```sql
+SELECT
+    timestamp,
+    classification,
+    operation,
+    message,
+    execution.execution_id,
+    execution.correlation_id,
+    exception.type
+FROM json.`/Volumes/sandbox/operations/errors/*/*.json`
+ORDER BY timestamp DESC;
+```
+
+## Limitations
+
+- Configuration failures occurring before execution metadata
+  initialization are logged but not automatically persisted as
+  structured execution error records.
+- Operation identification from native tracebacks is best effort.
+- Independent error reporting callers must supply applicable
+  execution metadata.
+- Per-operation execution status tracking is not yet implemented.
+- Automatic retries and cross-destination rollback are not provided.
+- Databricks persistence requires integration verification.

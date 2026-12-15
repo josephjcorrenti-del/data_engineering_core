@@ -527,3 +527,161 @@ class TestPipelineLogging:
         )
 
         assert stages.mock_calls == []
+
+
+class TestPipelineErrorReporting:
+
+    @pytest.fixture
+    def error_directory(self, project_root):
+        path = project_root / "config/environments/dev.json"
+
+        config = json.loads(
+            path.read_text(encoding="utf-8")
+        )
+
+        config["storage_root"] = str(project_root)
+        config["operations"] = {
+            "errors": "operations/errors",
+        }
+
+        path.write_text(
+            json.dumps(config),
+            encoding="utf-8",
+        )
+
+        return project_root / "operations/errors"
+
+    def test_failed_pipeline_persists_error(
+        self, stages, project_root, error_directory
+    ):
+        error = RuntimeError("Write failed")
+        stages.write.side_effect = error
+
+        with pytest.raises(RuntimeError) as caught:
+            pipeline.run(
+                MagicMock(),
+                project_root,
+                "config/project.json",
+                "dev",
+                "ingest.json",
+                correlation_id="research-001",
+            )
+
+        assert caught.value is error
+
+        files = list(error_directory.rglob("*.json"))
+
+        assert len(files) == 1
+
+        record = json.loads(
+            files[0].read_text(encoding="utf-8")
+        )
+
+        metadata = record["execution"]
+
+        assert record["schema_version"] == 1
+        assert record["classification"] == "technical"
+        assert record["exception"]["type"] == "RuntimeError"
+        assert record["exception"]["stack_trace"]
+
+        assert metadata["project"] == "pigeon_research"
+        assert metadata["pipeline"] == "bronze.ingest"
+        assert metadata["environment"] == "dev"
+        assert metadata["status"] == "failed"
+        assert metadata["end_time"] is not None
+        assert metadata["correlation_id"] == "research-001"
+
+        assert files[0].name == (
+            f'{metadata["execution_id"]}_'
+            f'{record["error_id"]}.json'
+        )
+
+    def test_error_persistence_failure_preserves_exception(
+        self, stages, project_root, error_directory,
+        monkeypatch, capsys
+    ):
+        error = RuntimeError("Write failed")
+        stages.write.side_effect = error
+
+        persist = MagicMock(
+            side_effect=OSError("Storage unavailable")
+        )
+
+        monkeypatch.setattr(
+            pipeline.error_reporting, "persist", persist
+        )
+
+        with pytest.raises(RuntimeError) as caught:
+            pipeline.run(
+                MagicMock(),
+                project_root,
+                "config/project.json",
+                "dev",
+                "ingest.json",
+            )
+
+        assert caught.value is error
+
+        persist.assert_called_once()
+
+        assert not list(error_directory.rglob("*.json"))
+
+        assert (
+            "Structured error reporting failed"
+            in capsys.readouterr().err
+        )
+
+    def test_metadata_failure_preserves_exception(
+        self, stages, project_root, error_directory,
+        monkeypatch
+    ):
+        error = RuntimeError("Write failed")
+        stages.write.side_effect = error
+
+        failure = MagicMock(
+            side_effect=RuntimeError(
+                "Metadata update failed"
+            )
+        )
+
+        monkeypatch.setattr(
+            pipeline.execution, "failure", failure
+        )
+
+        with pytest.raises(RuntimeError) as caught:
+            pipeline.run(
+                MagicMock(),
+                project_root,
+                "config/project.json",
+                "dev",
+                "ingest.json",
+            )
+
+        assert caught.value is error
+
+        failure.assert_called_once()
+
+        files = list(error_directory.rglob("*.json"))
+
+        assert len(files) == 1
+
+        record = json.loads(
+            files[0].read_text(encoding="utf-8")
+        )
+
+        assert record["execution"]["status"] == "failed"
+        assert record["exception"]["type"] == "RuntimeError"
+
+    def test_successful_pipeline_creates_no_error(
+        self, stages, project_root, error_directory
+    ):
+        result = pipeline.run(
+            MagicMock(),
+            project_root,
+            "config/project.json",
+            "dev",
+            "ingest.json",
+        )
+
+        assert result["metadata"]["status"] == "success"
+        assert not list(error_directory.rglob("*.json"))

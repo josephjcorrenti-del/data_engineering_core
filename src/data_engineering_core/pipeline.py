@@ -18,6 +18,7 @@ from data_engineering_core import (
     application_logging,
     configuration,
     environment,
+    error_reporting,
     execution,
     manipulate,
     read,
@@ -167,8 +168,17 @@ def _run(
             project_root,
             datasets,
         )
-    except Exception:
-        execution.failure(metadata)
+    except Exception as error:
+        try:
+            execution.failure(metadata)
+        except Exception:
+            metadata["status"] = "failed"
+
+        error_reporting.report_failure(
+            config,
+            metadata,
+            error,
+        )
         raise
 
     execution.success(metadata)
