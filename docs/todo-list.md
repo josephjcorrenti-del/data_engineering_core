@@ -98,25 +98,25 @@
 
 ### Operational Auditing
 
-- [ ] Define operational audit schema.
-- [ ] Establish default auditing configuration.
-- [ ] Support project, pipeline, operation and execution overrides.
-- [ ] Implement automatic record counts.
+- [x] Define operational audit schema.
+- [x] Establish default auditing configuration.
+- [x] Support project, pipeline, operation and execution overrides.
+- [x] Implement automatic record counts.
 - [x] Evaluate native Spark and Delta metric collection.
   - [x] Evaluate Spark Observation.
   - [x] Evaluate Delta operation metrics.
   - [x] Evaluate Spark execution metrics.
-- [ ] Implement explicit aggregation fallback.
-- [ ] Establish configurable audit persistence.
-- [ ] Establish audit failure behavior.
-- [ ] Verify audit functionality through automated tests.
-- [ ] Support configurable aggregation metrics.
-  - [ ] Sum.
-  - [ ] Minimum.
-  - [ ] Maximum.
-  - [ ] Average.
-- [ ] Distinguish unavailable metrics from zero values.
-- [ ] Support optional destination verification.
+- [x] Implement explicit aggregation fallback.
+- [x] Establish configurable audit persistence.
+- [x] Establish audit failure behavior.
+- [x] Verify audit functionality through automated tests.
+- [x] Support configurable aggregation metrics.
+  - [x] Sum.
+  - [x] Minimum.
+  - [x] Maximum.
+  - [x] Average.
+- [x] Distinguish unavailable metrics from zero values.
+- [x] Support optional destination verification.
 
 ### Source Provenance
 
@@ -233,6 +233,8 @@
 - [ ] Verify audit metric precision.
 - [ ] Verify audit behavior across supported write modes.
 - [ ] Verify audit collection performance.
+- [ ] Investigate and prevent Observation metric retrieval blocking for native no-op writes.
+- [ ] Support explicit reader schemas and options for CSV destination verification.
 
 ### Data Quality
 

@@ -150,14 +150,57 @@ Databricks using Unity Catalog volumes.
 
 See [Error Handling](error-handling.md).
 
-### Operational Auditing - TBD
+### Operational Auditing
 
-Record counts and configurable SQL metrics.
+Operational auditing is implemented in the reusable audit module
+and integrated into configured read, manipulation and write operations.
 
-Native Spark and Delta metrics shall be preferred
-where appropriate.
+Auditing is enabled by default. Collection, persistence, aggregation
+metrics and destination verification are configurable through project,
+environment, pipeline, operation and execution settings.
 
-Audit collection and persistence shall be configurable.
+Metric collection uses:
+
+- Explicit Spark aggregation for reads and named manipulation results.
+- Spark Observation during supported write operations.
+- Explicit aggregation when Observation does not support the requested
+  expressions or the write may be skipped in ignore mode.
+- Delta transaction history for committed write metrics.
+- Independent aggregation for optional destination verification.
+
+Record counts are collected automatically. Additional metrics use
+native Spark SQL aggregation expressions.
+
+Attempted write metrics, committed write metrics and destination
+metrics remain distinct. Unavailable metrics are distinguished from
+available null and zero values.
+
+Delta writes use unique write identifiers to correlate audit records
+with specific transactions. Caller-supplied userMetadata is preserved
+within a JSON metadata envelope.
+
+Audit records use a versioned JSON schema containing audit identifiers,
+UTC timestamps, execution and correlation identifiers, operation,
+dataset, physical location and collected metrics.
+
+Persistent audit records are stored individually under the configured
+environment audit location, partitioned by UTC date.
+
+Pipeline executions return collected audit records independently of
+whether persistent auditing is enabled.
+
+Audit failures propagate to the caller. A successful data write is
+not automatically repeated or rolled back following an audit failure.
+
+Operational audit records are accessible through SQL and provide a
+foundation for project-owned operational monitoring and reporting.
+
+The implementation is verified through automated unit tests,
+optional local Spark integration tests and Databricks integration
+using managed Delta tables and Unity Catalog volumes.
+
+Explicit aggregation and destination verification are separate Spark
+actions and do not guarantee a shared transactional snapshot.
 
 ### Source Provenance - TBD
 

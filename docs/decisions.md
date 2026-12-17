@@ -480,6 +480,32 @@ Credentials shall never be committed to source control.
 - Default record counts shall not require explicit
   configuration.
 
+The initial operational auditing implementation establishes
+the following collection behavior:
+
+- Reads and named manipulation results use explicit aggregation.
+- Supported writes use Spark Observation.
+- Unsupported Observation expressions and ignore-mode writes use
+  explicit aggregation before writing.
+- Delta transaction metrics are correlated using unique write identifiers.
+- Caller-supplied Delta userMetadata is preserved within a JSON envelope.
+- Optional destination verification uses independent aggregation.
+- Reserved metric names are case-insensitive.
+- Available null values, zero values and unavailable metrics remain distinct.
+- Decimal audit values are serialized as strings to preserve precision.
+
+Persistent audit records use a versioned JSON schema and unique audit
+identifiers. Records are stored individually under UTC date directories.
+
+Audit failures propagate to the caller. Completed data writes are not
+automatically repeated or rolled back.
+
+Explicit aggregation and destination verification do not guarantee
+a shared transactional snapshot.
+
+The initial implementation has been verified through automated unit
+tests, local Spark integration tests and Databricks integration.
+
 ## 017 - Cross-Platform Development
 
 - Native development on Linux, Windows and macOS
