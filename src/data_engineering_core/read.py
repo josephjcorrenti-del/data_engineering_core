@@ -14,7 +14,7 @@ import json as _json
 from pathlib import Path
 from typing import Any
 
-from data_engineering_core import location, view
+from data_engineering_core import audit, location, view
 
 
 @instrument(
@@ -86,6 +86,9 @@ def table(
 def inputs(
     spark: Any,
     configuration: dict[str, Any],
+    *,
+    metadata: dict[str, Any] | None = None,
+    audit_records: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Read configured inputs and register named temporary views."""
     environment = configuration["environment"]
@@ -111,6 +114,24 @@ def inputs(
                 definition["location"],
             )
             dataframe = table(spark, table_name, **parameters)
+
+        settings = definition.get("audit", {})
+
+        if metadata is not None and settings.get("enabled"):
+            metrics = audit.aggregate(dataframe, settings)
+
+            record = audit.record(
+                configuration,
+                metadata,
+                settings,
+                "read",
+                name,
+                path if definition["type"] == "file" else table_name,
+                metrics,
+            )
+
+            if audit_records is not None:
+                audit_records.append(record)
 
         view.register(dataframe, name)
         datasets[name] = dataframe

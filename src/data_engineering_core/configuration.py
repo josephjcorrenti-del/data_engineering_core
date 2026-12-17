@@ -20,7 +20,7 @@ from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any
 import re
 
-from data_engineering_core import read
+from data_engineering_core import audit, read
 
 
 _CORE_DEFAULTS: dict[str, Any] = {
@@ -160,6 +160,8 @@ def _validate_audit(config: dict[str, Any]) -> None:
             )
 
         _validate_nonempty_string(expression, f"audit.metrics.{name}")
+
+    audit.expressions(config)
 
 
 def _validate_no_null(value: Any, name: str) -> None:

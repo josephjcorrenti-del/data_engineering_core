@@ -503,6 +503,12 @@ Credentials shall never be committed to source control.
   IDE, shell or operating system.
 - Local Spark installation shall not be required for
   ordinary development and unit testing.
+- Local Spark integration testing shall be supported
+  through optional development dependencies.
+- Local Spark tests shall be skipped when PySpark
+  is not installed.
+- Local Spark integration testing shall supplement,
+  rather than replace, Databricks integration testing.
 
 ## 018 - Pipeline Configuration Contract
 

@@ -94,7 +94,7 @@ def stages(monkeypatch):
 
     calls.read.return_value = {}
     calls.manipulate.side_effect = (
-        lambda spark, config, root, datasets: datasets
+        lambda spark, config, root, datasets, metadata=None, audit_records=None: datasets
     )
 
     return calls
@@ -279,9 +279,16 @@ class TestExecute:
             config,
             project_root,
             {"input": original},
+            metadata=None,
+            audit_records=None,
         )
 
-        stages.write.assert_called_once_with(results, config)
+        stages.write.assert_called_once_with(
+            results,
+            config,
+            metadata=None,
+            audit_records=None,
+        )
 
         assert results["result"] is transformed
 
@@ -323,7 +330,12 @@ class TestExecute:
         )
 
         stages.register.assert_not_called()
-        stages.write.assert_called_once_with(datasets, config)
+        stages.write.assert_called_once_with(
+            datasets,
+            config,
+            metadata=None,
+            audit_records=None,
+        )
 
         assert results == datasets
         assert results is not datasets

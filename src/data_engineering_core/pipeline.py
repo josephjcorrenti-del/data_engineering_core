@@ -72,6 +72,9 @@ def execute(
     config: dict[str, Any],
     project_root: str | Path,
     datasets: dict[str, Any] | None = None,
+    *,
+    metadata: dict[str, Any] | None = None,
+    audit_records: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Execute configured processing stages in order."""
     results = dict(datasets or {})
@@ -82,7 +85,14 @@ def execute(
             view.register(dataframe, name)
 
     if processing.get("in"):
-        results.update(read.inputs(spark, config))
+        results.update(
+            read.inputs(
+                spark,
+                config,
+                metadata=metadata,
+                audit_records=audit_records,
+            )
+        )
 
     if processing.get("manipulate"):
         results = manipulate.steps(
@@ -90,10 +100,17 @@ def execute(
             config,
             project_root,
             results,
+            metadata=metadata,
+            audit_records=audit_records,
         )
 
     if processing.get("out"):
-        write.outputs(results, config)
+        write.outputs(
+            results,
+            config,
+            metadata=metadata,
+            audit_records=audit_records,
+        )
 
     return results
 
@@ -159,6 +176,8 @@ def _run(
         core_git_commit=core_git_commit,
     )
 
+    audit_records = []
+
     try:
         application_logging.configure(config, metadata)
 
@@ -167,6 +186,8 @@ def _run(
             config,
             project_root,
             datasets,
+            metadata=metadata,
+            audit_records=audit_records,
         )
     except Exception as error:
         try:
@@ -186,4 +207,5 @@ def _run(
     return {
         "metadata": metadata,
         "datasets": results,
+        "audits": audit_records,
     }

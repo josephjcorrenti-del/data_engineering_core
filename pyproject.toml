@@ -17,6 +17,9 @@ where = ["src"]
 dev = [
     "pytest>=8",
 ]
+spark = [
+    "pyspark>=4.0,<5.0",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

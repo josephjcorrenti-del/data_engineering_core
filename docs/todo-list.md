@@ -102,10 +102,10 @@
 - [ ] Establish default auditing configuration.
 - [ ] Support project, pipeline, operation and execution overrides.
 - [ ] Implement automatic record counts.
-- [ ] Evaluate native Spark and Delta metric collection.
-  - [ ] Evaluate Spark Observation.
-  - [ ] Evaluate Delta operation metrics.
-  - [ ] Evaluate Spark execution metrics.
+- [x] Evaluate native Spark and Delta metric collection.
+  - [x] Evaluate Spark Observation.
+  - [x] Evaluate Delta operation metrics.
+  - [x] Evaluate Spark execution metrics.
 - [ ] Implement explicit aggregation fallback.
 - [ ] Establish configurable audit persistence.
 - [ ] Establish audit failure behavior.

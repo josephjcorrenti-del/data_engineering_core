@@ -13,7 +13,7 @@ from data_engineering_core.application_logging import instrument
 from pathlib import Path
 from typing import Any
 
-from data_engineering_core import view
+from data_engineering_core import audit, view
 
 
 @instrument()
@@ -44,6 +44,9 @@ def steps(
     configuration: dict[str, Any],
     project_root: str | Path,
     datasets: dict[str, Any] | None = None,
+    *,
+    metadata: dict[str, Any] | None = None,
+    audit_records: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Execute configured SQL steps in order."""
     results = dict(datasets or {})
@@ -54,6 +57,24 @@ def steps(
 
         if "result" in definition:
             name = definition["result"]
+            settings = definition.get("audit", {})
+
+            if metadata is not None and settings.get("enabled"):
+                metrics = audit.aggregate(dataframe, settings)
+
+                record = audit.record(
+                    configuration,
+                    metadata,
+                    settings,
+                    "manipulate",
+                    name,
+                    str(path),
+                    metrics,
+                )
+
+                if audit_records is not None:
+                    audit_records.append(record)
+
             view.register(dataframe, name)
             results[name] = dataframe
 
