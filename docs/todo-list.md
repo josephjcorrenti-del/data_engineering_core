@@ -161,15 +161,15 @@
 
 - [x] Resolve repository-relative SQL file locations.
 - [x] Define initial manipulation interface.
-- [ ] Implement basic SQL manipulation functionality.
+- [x] Implement basic SQL manipulation functionality.
   - [x] Load standalone SQL files.
   - [x] Execute SQL transformations.
   - [x] Expose named intermediate datasets.
   - [x] Support ordered manipulation steps.
   - [x] Avoid unnecessary intermediate persistence.
-  - [ ] Integrate application logging.
-  - [ ] Integrate operational auditing.
-  - [ ] Integrate error handling.
+  - [x] Integrate application logging.
+  - [x] Integrate operational auditing.
+  - [x] Integrate error handling.
   - [x] Verify manipulation functionality through automated tests.
 
 ### Pipeline Execution
