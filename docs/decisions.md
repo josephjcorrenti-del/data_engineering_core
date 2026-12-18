@@ -769,6 +769,30 @@ tests, local Spark integration tests and Databricks integration.
 - A custom lineage system shall not be introduced without
   a demonstrated requirement.
 
+The initial provenance implementation establishes:
+
+- A versioned JSON contract with unique provenance identifiers.
+- Explicit creation_timestamp and acquisition.timestamp fields.
+- Timezone-aware acquisition timestamps normalized to UTC.
+- Null values for unavailable optional provenance attributes.
+- Required source names.
+- Project-defined acquisition methods.
+- Incremental file checksum calculation using SHA-256 by default.
+- Optional association with existing execution metadata.
+- Independent provenance recording without Spark.
+- Explicit caller-controlled persistence, disabled by default.
+- Individual JSON records partitioned by UTC creation date.
+- Exclusive file creation to prevent overwriting existing records.
+
+Checksum calculation operates on filesystem-accessible files,
+including Unity Catalog volumes. Remote acquisition remains
+a project responsibility.
+
+Checksum and persistence failures propagate to the caller.
+
+The initial implementation is verified through automated unit
+tests and Databricks integration.
+
 ## 023 - Dataset Lifecycle and Persistence
 
 - Logical intermediate datasets shall be execution-scoped

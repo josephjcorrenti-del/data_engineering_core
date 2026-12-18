@@ -120,14 +120,14 @@
 
 ### Source Provenance
 
-- [ ] Define standard JSON provenance schema.
-- [ ] Implement reusable checksum functionality.
-- [ ] Support UTC acquisition timestamps.
-- [ ] Establish provenance location resolution.
-- [ ] Verify provenance functionality through automated tests.
-- [ ] Support independent source provenance recording.
-- [ ] Support association with pipeline execution identifiers.
-- [ ] Support configurable provenance persistence.
+- [x] Define standard JSON provenance schema.
+- [x] Implement reusable checksum functionality.
+- [x] Support UTC acquisition timestamps.
+- [x] Establish provenance location resolution.
+- [x] Verify provenance functionality through automated tests.
+- [x] Support independent source provenance recording.
+- [x] Support association with pipeline execution identifiers.
+- [x] Support configurable provenance persistence.
 
 ### Data Access
 

@@ -202,13 +202,46 @@ using managed Delta tables and Unity Catalog volumes.
 Explicit aggregation and destination verification are separate Spark
 actions and do not guarantee a shared transactional snapshot.
 
-### Source Provenance - TBD
+### Source Provenance
 
-Source identification, acquisition metadata,
-checksums and provenance recording.
+Source provenance is implemented in the reusable provenance module
+and remains independent of ordinary pipeline processing.
 
-Source acquisition and preservation remain independent
-of ordinary pipeline processing.
+The versioned JSON contract includes:
+
+- Unique provenance identifiers.
+- UTC provenance creation timestamps.
+- Source identification, location, version, original filename
+  and references.
+- Acquisition timestamps and methods.
+- Preserved file locations and checksums.
+- Optional project, environment, pipeline, execution and
+  correlation identifiers.
+
+Creation timestamps identify when provenance records are created.
+Acquisition timestamps identify when source data was acquired.
+Unavailable acquisition information remains null.
+
+Checksums are calculated incrementally from actual file contents.
+SHA-256 is the default algorithm, with other supported fixed-length
+algorithms available through explicit selection.
+
+Provenance recording does not require Spark or pipeline execution.
+
+Persistence is explicitly controlled by the caller and disabled
+by default. Persistent records are stored individually under the
+configured environment provenance location, partitioned by UTC
+creation date.
+
+Existing provenance records are not overwritten.
+Checksum and persistence failures propagate to the caller.
+
+Source acquisition, preservation and retention remain project
+responsibilities.
+
+The implementation is verified through automated unit tests
+and Databricks integration using Unity Catalog volumes.
+Persistent provenance records are accessible through SQL.
 
 ### Execution Metadata
 
