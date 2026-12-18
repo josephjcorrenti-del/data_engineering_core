@@ -132,14 +132,14 @@
 ### Data Access
 
 - [x] Define initial data access interface.
-- [ ] Implement basic read functionality.
+- [x] Implement basic read functionality.
   - [x] Support reading files.
   - [x] Support reading catalog tables.
   - [x] Support named input datasets.
   - [x] Support native Spark parameters and options.
-  - [ ] Integrate application logging.
-  - [ ] Integrate operational auditing.
-  - [ ] Integrate error handling.
+  - [x] Integrate application logging.
+  - [x] Integrate operational auditing.
+  - [x] Integrate error handling.
   - [x] Verify read functionality through automated tests.
 
 ### Data Persistence
