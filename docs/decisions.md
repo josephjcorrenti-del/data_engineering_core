@@ -844,6 +844,30 @@ tests and Databricks integration.
 - The core shall provide schema protection mechanisms
   without imposing unnecessary project-independent policies.
 
+The initial destination schema protection mechanism relies
+on native Delta schema enforcement.
+
+- Native overwriteSchema and mergeSchema options remain
+  available through explicit configuration.
+- The core does not implicitly enable schema evolution
+  or schema replacement.
+- Native schema enforcement failures propagate to the caller.
+- A custom schema comparison mechanism is not required
+  for the initial implementation.
+
+Databricks integration verified:
+
+- Creation of typed managed Delta destinations.
+- Rejection of incompatible data type changes.
+- Rejection of unauthorized column additions.
+- Preservation of existing destination data and schema
+  following rejected writes.
+- Explicitly authorized schema replacement.
+
+Native enforcement remains subject to platform behavior,
+write modes and applicable platform configuration.
+Strict schema equality is not imposed by the core.
+
 ## 024 - Comments and Documentation Standards
 
 - Authored source files shall include a standard file
