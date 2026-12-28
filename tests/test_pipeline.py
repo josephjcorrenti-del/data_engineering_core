@@ -697,3 +697,89 @@ class TestPipelineErrorReporting:
 
         assert result["metadata"]["status"] == "success"
         assert not list(error_directory.rglob("*.json"))
+
+
+class TestPreparationFailureReporting:
+
+    @pytest.mark.parametrize(
+        "pipeline_file",
+        ["missing.json", "invalid.json"],
+    )
+    def test_preparation_failure_persists_records(
+        self, project_root, stages, capsys, pipeline_file
+    ):
+        environment_path = next(
+            project_root.rglob("dev.json")
+        )
+
+        settings = json.loads(environment_path.read_text())
+        settings["storage_root"] = str(project_root)
+        settings["operations"] = {
+            "executions": "operations/executions",
+            "errors": "operations/errors",
+        }
+
+        environment_path.write_text(json.dumps(settings))
+
+        if pipeline_file == "invalid.json":
+            pipeline_path = next(
+                project_root.rglob("ingest.json")
+            )
+            pipeline_path.with_name(pipeline_file).write_text("{}")
+
+        with pytest.raises((FileNotFoundError, ValueError)):
+            pipeline.run(
+                MagicMock(),
+                project_root,
+                "config/project.json",
+                "dev",
+                pipeline_file,
+                batch_id="batch-001",
+                correlation_id="measurements-001",
+            )
+
+        executions = list(
+            (project_root / "operations/executions").rglob("*.json")
+        )
+        errors = list(
+            (project_root / "operations/errors").rglob("*.json")
+        )
+
+        assert len(executions) == 1
+        assert len(errors) == 1
+
+        execution_record = json.loads(executions[0].read_text())
+        error_record = json.loads(errors[0].read_text())
+
+        assert execution_record["status"] == "failed"
+        assert execution_record["operations"] == []
+        assert execution_record["operation_id"] is None
+        assert execution_record["pipeline"] is None
+
+        for name in (
+            "batch_id",
+            "correlation_id",
+            "execution_id",
+        ):
+            assert error_record["execution"][name] == (
+                execution_record[name]
+            )
+
+        assert execution_record["batch_id"] == "batch-001"
+        assert execution_record["correlation_id"] == "measurements-001"
+
+        assert "operations" not in error_record["execution"]
+
+        logs = [
+            json.loads(line)
+            for line in capsys.readouterr().err.splitlines()
+        ]
+
+        assert logs
+
+        assert all(
+            record["execution_id"] == execution_record["execution_id"]
+            for record in logs
+        )
+
+        assert stages.mock_calls == []

@@ -163,9 +163,13 @@ def test_complete_record(source_file):
     }
 
     assert result["execution"] == {
-        key: value
-        for key, value in metadata.items()
-        if key != "unrelated"
+        "project": "test_project",
+        "environment": "dev",
+        "pipeline": "source_acquisition",
+        "batch_id": None,
+        "correlation_id": "correlation-001",
+        "execution_id": "execution-001",
+        "operation_id": None,
     }
 
     assert "timestamp" not in result

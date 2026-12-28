@@ -10,6 +10,7 @@
 
 from data_engineering_core.application_logging import instrument
 
+import logging
 from collections.abc import Collection
 from pathlib import Path
 from typing import Any
@@ -36,13 +37,16 @@ def prepare(
     *,
     audit_override: dict[str, Any] | None = None,
     available_datasets: Collection[str] = (),
+    _resolved: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Load, resolve and validate pipeline configuration."""
     root = Path(project_root)
 
     project = configuration.load(root / project_config)
-
     configuration.validate_project(project)
+
+    if _resolved is not None:
+        _resolved["project"] = project
 
     directories = project["directories"]
 
@@ -52,6 +56,10 @@ def prepare(
     )
 
     environment_config = configuration.load(environment_path)
+
+    if _resolved is not None:
+        configuration.validate_environment(environment_config)
+        _resolved["environment"] = environment_config
 
     processing_config = configuration.load(
         root / directories["pipelines"] / pipeline_config
@@ -124,6 +132,7 @@ def run(
     *,
     datasets: dict[str, Any] | None = None,
     audit_override: dict[str, Any] | None = None,
+    batch_id: str | None = None,
     correlation_id: str | None = None,
     project_git_commit: str | None = None,
     core_git_commit: str | None = None,
@@ -138,6 +147,7 @@ def run(
             pipeline_config,
             datasets=datasets,
             audit_override=audit_override,
+            batch_id=batch_id,
             correlation_id=correlation_id,
             project_git_commit=project_git_commit,
             core_git_commit=core_git_commit,
@@ -154,31 +164,42 @@ def _run(
     *,
     datasets: dict[str, Any] | None = None,
     audit_override: dict[str, Any] | None = None,
+    batch_id: str | None = None,
     correlation_id: str | None = None,
     project_git_commit: str | None = None,
     core_git_commit: str | None = None,
 ) -> dict[str, Any]:
     """Execute the complete pipeline within its logging session."""
-    config = prepare(
-        project_root,
-        project_config,
-        environment_name,
-        pipeline_config,
-        audit_override=audit_override,
-        available_datasets=(datasets or {}).keys(),
-    )
+    resolved = {}
 
     metadata = execution.start(
-        config,
+        resolved,
         environment_name,
+        batch_id=batch_id,
         correlation_id=correlation_id,
         project_git_commit=project_git_commit,
         core_git_commit=core_git_commit,
     )
 
+    config = resolved
     audit_records = []
+    persistence_attempted = False
 
     try:
+        config = prepare(
+            project_root,
+            project_config,
+            environment_name,
+            pipeline_config,
+            audit_override=audit_override,
+            available_datasets=(datasets or {}).keys(),
+            _resolved=resolved,
+        )
+
+        metadata["project"] = config["project"]["name"]
+        metadata["pipeline"] = config["pipeline"]["name"]
+        metadata["operations"] = execution.operation_manifest(config)
+
         application_logging.configure(config, metadata)
 
         results = execute(
@@ -189,20 +210,47 @@ def _run(
             metadata=metadata,
             audit_records=audit_records,
         )
+
+        execution.success(metadata)
+
+        if config["environment"].get("operations", {}).get("executions"):
+            persistence_attempted = True
+            execution.persist(config, metadata)
+
     except Exception as error:
         try:
             execution.failure(metadata)
         except Exception:
             metadata["status"] = "failed"
 
-        error_reporting.report_failure(
-            config,
-            metadata,
-            error,
-        )
-        raise
+        if metadata["project"] is None:
+            metadata["project"] = resolved.get("project", {}).get("name")
 
-    execution.success(metadata)
+        if config is resolved:
+            try:
+                application_logging.configure({}, metadata)
+            except Exception:
+                pass
+
+        operations = config.get("environment", {}).get("operations", {})
+
+        if operations.get("executions") and not persistence_attempted:
+            try:
+                execution.persist(config, metadata)
+            except Exception:
+                logging.getLogger(__name__).error(
+                    "Execution metadata persistence failed",
+                    exc_info=True,
+                )
+
+        if operations.get("errors"):
+            error_reporting.report_failure(
+                config,
+                metadata,
+                error,
+            )
+
+        raise
 
     return {
         "metadata": metadata,

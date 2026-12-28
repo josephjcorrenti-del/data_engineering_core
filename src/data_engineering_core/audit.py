@@ -260,8 +260,10 @@ def create_record(
                 "project",
                 "pipeline",
                 "environment",
-                "execution_id",
+                "batch_id",
                 "correlation_id",
+                "execution_id",
+                "operation_id",
             )
             if name in metadata
         },

@@ -81,7 +81,21 @@ def create(
         "classification": classification,
         "operation": operation,
         "message": message,
-        "execution": dict(metadata),
+        "execution": {
+            **{
+                name: value
+                for name, value in metadata.items()
+                if name != "operations"
+            },
+            "operation_id": next(
+                (
+                    item["operation_id"]
+                    for item in metadata.get("operations", [])
+                    if item["status"] == "failed"
+                ),
+                metadata.get("operation_id"),
+            ),
+        },
         "exception": (
             exception_details(error)
             if error is not None

@@ -147,6 +147,43 @@ def test_complete_audited_pipeline(spark, audit_project):
         correlation_id="audit-integration-test",
     )
 
+    metadata = result["metadata"]
+    operations = metadata["operations"]
+
+    assert metadata["status"] == "success"
+    assert metadata["operation_id"] is None
+
+    assert [item["operation"] for item in operations] == [
+        "read", "manipulate", "write"
+    ]
+
+    assert all(
+        item["status"] == "success"
+        for item in operations
+    )
+
+    operation_ids = {
+        item["operation_id"]: item
+        for item in operations
+    }
+
+    assert len(operation_ids) == 3
+
+    for record in result["audits"]:
+        context = record["execution"]
+
+        for name in (
+            "batch_id",
+            "correlation_id",
+            "execution_id",
+        ):
+            assert context[name] == metadata[name]
+
+        operation = operation_ids[context["operation_id"]]
+
+        assert operation["operation"] == record["operation"]
+        assert operation["name"] == record["dataset"]
+
     assert result["metadata"]["status"] == "success"
 
     records = result["audits"]

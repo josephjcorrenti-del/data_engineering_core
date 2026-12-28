@@ -8,6 +8,7 @@
 
 """Public interface for reusable SQL manipulation operations."""
 
+from data_engineering_core import execution
 from data_engineering_core.application_logging import instrument
 
 from pathlib import Path
@@ -51,31 +52,34 @@ def steps(
     """Execute configured SQL steps in order."""
     results = dict(datasets or {})
 
-    for definition in configuration["pipeline"].get("manipulate", []):
-        path = Path(project_root) / definition["sql"]
-        dataframe = sql_file(spark, path)
+    for index, definition in enumerate(
+        configuration["pipeline"].get("manipulate", [])
+    ):
+        with execution.operation(metadata, "manipulate", index):
+            path = Path(project_root) / definition["sql"]
+            dataframe = sql_file(spark, path)
 
-        if "result" in definition:
-            name = definition["result"]
-            settings = definition.get("audit", {})
+            if "result" in definition:
+                name = definition["result"]
+                settings = definition.get("audit", {})
 
-            if metadata is not None and settings.get("enabled"):
-                metrics = audit.aggregate(dataframe, settings)
+                if metadata is not None and settings.get("enabled"):
+                    metrics = audit.aggregate(dataframe, settings)
 
-                record = audit.record(
-                    configuration,
-                    metadata,
-                    settings,
-                    "manipulate",
-                    name,
-                    str(path),
-                    metrics,
-                )
+                    record = audit.record(
+                        configuration,
+                        metadata,
+                        settings,
+                        "manipulate",
+                        name,
+                        str(path),
+                        metrics,
+                    )
 
-                if audit_records is not None:
-                    audit_records.append(record)
+                    if audit_records is not None:
+                        audit_records.append(record)
 
-            view.register(dataframe, name)
-            results[name] = dataframe
+                view.register(dataframe, name)
+                results[name] = dataframe
 
     return results
