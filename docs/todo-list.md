@@ -55,6 +55,9 @@
 - [x] Establish pipeline identification.
 - [x] Generate execution identifiers.
 - [x] Establish correlation identifiers.
+- [x] Establish batch identifiers.
+- [x] Generate runtime operation identifiers.
+- [x] Establish ordered operation manifests.
 - [x] Establish UTC execution timestamps.
 - [x] Capture core package version.
 - [x] Support optional Git commit identifiers.
@@ -94,7 +97,7 @@
 - [x] Verify error handling through automated tests.
 - [ ] Support structured error persistence for failures before
   execution metadata initialization, where storage can be resolved.
-- [ ] Track successful, failed and unexecuted processing operations.
+- [x] Track successful, failed and unexecuted processing operations.
 
 ### Operational Auditing
 
@@ -177,27 +180,30 @@
 - [x] Define initial pipeline execution interface.
 - [x] Coordinate reading, manipulation and writing.
 - [x] Support independent processing stages.
-- [ ] Establish execution logging.
+- [x] Establish execution logging.
 - [x] Establish execution status tracking.
-- [ ] Establish execution metadata reporting.
+- [x] Establish execution metadata reporting.
+- [x] Verify persistent execution metadata in Databricks.
+- [x] Verify preparation failure execution metadata.
+- [x] Verify SQL joins between execution operations and audit records.
 - [x] Establish failure propagation.
 - [ ] Establish temporary dataset lifecycle.
-- [ ] Verify JSON-driven pipeline execution.
+- [x] Verify JSON-driven pipeline execution.
 - [x] Verify pipeline execution through automated tests.
 
 ### Integration and Distribution
 
-- [ ] Verify execution in Databricks.
+- [x] Verify execution in Databricks.
 - [ ] Verify native Spark parameter and option handling.
 - [ ] Verify independent read execution.
-- [ ] Verify read-to-write execution.
-- [ ] Verify operational logging.
-- [ ] Verify audit metric accuracy.
-- [ ] Verify audit failure behavior.
-- [ ] Verify error reporting.
+- [x] Verify read-to-write execution.
+- [x] Verify operational logging.
+- [x] Verify audit metric accuracy.
+- [x] Verify audit failure behavior.
+- [x] Verify error reporting.
 - [ ] Verify source provenance functionality.
 - [ ] Package core for consumption by a domain project.
-- [ ] Verify consumption by pigeon_research.
+- [x] Verify consumption by pigeon_research.
 - [ ] Verify initial Bronze ingestion in pigeon_research.
 
 ### Developer Onboarding

@@ -38,7 +38,12 @@ pipeline execution.
 - SQL manipulation.
 - Data persistence.
 - Pipeline coordination.
-- Execution identification and status tracking.
+- Batch, execution and operation identification, optional correlation
+  identifiers and execution lifecycle tracking.
+- Structured Python application logging.
+- Configurable operational auditing, including counts and control totals.
+- Structured error reporting and configured execution metadata persistence.
+- Independent source provenance and checksums.
 
 ## Documentation
 
@@ -52,19 +57,20 @@ pipeline execution.
 
 Available for initial developer use.
 
-Configuration-driven data access, SQL manipulation and
-persistence have been demonstrated in Databricks.
+Configuration-driven data access, SQL manipulation, Delta persistence
+and operational record correlation have been demonstrated in Databricks
+using synthetic integration data. On 28-Dec-2026, core commit 180f116
+passed 607 unit and 16 local Spark integration tests; platform
+verification included successful and failed pipeline executions and
+SQL access to operational records.
 
 The framework remains under active development.
 
 Planned capabilities include:
 
-- Application logging.
-- Structured error reporting.
-- Operational auditing.
-- Source provenance.
-- Persistent execution metadata.
 - Temporary dataset lifecycle management.
+- Expanded data quality, processing and audit capabilities.
+- Outstanding integration, cross-platform and onboarding requirements.
 
 Outstanding architectural capabilities are identified
 as TBD in the architecture documentation.

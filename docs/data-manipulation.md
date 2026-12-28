@@ -61,8 +61,10 @@ A failed operation stops subsequent processing.
 
 ## Execution Behavior
 
-The manipulation module does not automatically persist,
-cache, repartition or count intermediate datasets.
+The manipulation module does not automatically persist, cache or
+repartition intermediate datasets. When auditing is enabled, configured
+named manipulation results are measured using explicit aggregation,
+including the default record count.
 
 Spark retains responsibility for SQL interpretation,
 execution planning and lazy evaluation.
@@ -75,13 +77,19 @@ addressed through pipeline execution.
 Caller-supplied DataFrames must be registered as views
 before SQL statements can reference them.
 
+## Operational Integration
+
+Configured SQL steps participate in application logging, operational
+auditing and pipeline failure handling, with runtime operation
+identifiers when called within a tracked execution. Databricks verified
+SQL manipulation, audit persistence and failure association on
+28-Dec-2026.
+
 ## Remaining Integration
 
-- Application logging.
-- Operational auditing.
-- Error handling.
 - Temporary view lifecycle management.
-- Databricks integration verification.
+- Outstanding sequential and expanded integration checks in the
+  development roadmap.
 
 ## Governing Decisions
 

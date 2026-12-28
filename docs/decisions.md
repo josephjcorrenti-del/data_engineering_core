@@ -175,9 +175,9 @@ Credentials shall never be committed to source control.
 - Logging configuration shall be controlled by the consuming
   application's entry point.
 - Logging timestamps shall use UTC.
-- Logging shall support execution and correlation identifiers,
-  pipeline identification, operation identification, execution
-  duration and exception information.
+- Logging shall support batch, execution, correlation and operation
+  identifiers, pipeline identification, execution duration and
+  exception information.
 - Operation durations shall be captured where applicable.
 - Exception logging shall include stack traces where available.
 - The core shall define logging schemas, filename conventions
@@ -633,11 +633,19 @@ tests, local Spark integration tests and Databricks integration.
 - Each pipeline shall have a defined pipeline name.
 - Each execution shall receive a unique execution identifier.
 - Execution identifiers shall use UUIDs.
-- Correlation identifiers shall associate related executions
-  and operations.
-- A correlation identifier may be supplied by the caller.
-- The execution identifier shall serve as the default
-  correlation identifier when none is supplied.
+- Batch identifiers shall associate related pipeline executions.
+- A batch identifier may be supplied by the caller; otherwise
+  a UUID4 shall be generated.
+- Correlation identifiers shall be optional caller-defined strings
+  and shall remain null when not supplied.
+- Each configured processing operation shall receive a unique
+  runtime UUID4 operation identifier.
+- Operation metadata shall include its logical name, processing
+  type, sequence and status.
+- Operation identifiers shall remain distinct from logical names.
+- The operation manifest shall identify configured operations in
+  execution order and distinguish successful, failed and
+  unexecuted operations.
 - Execution metadata shall identify the project, pipeline
   and selected environment.
 - Execution metadata shall include start time, completion time
@@ -654,7 +662,12 @@ tests, local Spark integration tests and Databricks integration.
 - Execution metadata shall be returned or otherwise made
   available to the consuming application.
 - Persistent execution metadata storage shall remain
-  project-controlled.
+  project-controlled through environment storage configuration.
+- Completed execution metadata shall use versioned JSON records,
+  stored individually by UTC start date and execution identifier.
+- Execution records shall use exclusive file creation.
+- Operational records shall reuse applicable batch, execution,
+  correlation and operation identifiers.
 - Pipeline identification shall support hierarchical,
   dot-separated logical namespaces.
 - Namespace organization shall be defined by the project
@@ -709,6 +722,11 @@ tests, local Spark integration tests and Databricks integration.
 - Failed execution shall not be reported as successful.
 - Execution metadata shall distinguish successful, failed
   and unexecuted operations.
+- Configuration preparation failures shall be represented as
+  failed executions when operational storage can be resolved.
+- Pipeline identity may be unavailable during preparation failures.
+- Completed operation audit records shall remain available after
+  subsequent processing failures.
 - Successful independent writes shall be preserved when
   subsequent operations fail.
 - Automatic rollback across independent destinations
@@ -778,7 +796,8 @@ The initial provenance implementation establishes:
 - Required source names.
 - Project-defined acquisition methods.
 - Incremental file checksum calculation using SHA-256 by default.
-- Optional association with existing execution metadata.
+- Optional association with existing execution metadata, including
+  applicable batch, execution, correlation and operation identifiers.
 - Independent provenance recording without Spark.
 - Explicit caller-controlled persistence, disabled by default.
 - Individual JSON records partitioned by UTC creation date.
@@ -923,6 +942,11 @@ Strict schema equality is not imposed by the core.
 - Caller-provided DataFrames shall be supported.
 - Execution lifecycle management shall remain separate
   from individual processing operations.
+- Complete pipeline execution shall initialize execution metadata
+  before configuration preparation and track configured operations
+  after preparation succeeds.
+- Completed execution metadata shall be persisted when the
+  configured execution storage location can be resolved.
 - Successful execution shall make execution metadata
   and named datasets available to the caller.
 - Processing failures shall stop subsequent operations

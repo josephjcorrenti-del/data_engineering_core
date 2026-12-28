@@ -56,13 +56,20 @@ The function returns a dictionary of named DataFrames.
 Omitted or empty input definitions return an empty
 dictionary.
 
+## Operational Integration
+
+Configured reads participate in application logging, operational
+auditing and pipeline failure handling. With auditing enabled,
+record counts and configured aggregates are collected, and persistence
+is optional. Pipeline processing associates the read with its runtime
+operation identifier. Bronze CSV and Silver catalog reads were verified
+in Databricks on 28-Dec-2026.
+
 ## Remaining Integration
 
-- Application logging.
-- Operational auditing.
-- Error handling.
 - Execution-scoped temporary view lifecycle.
-- Databricks integration verification.
+- Outstanding independent read and native option integration checks
+  identified in the development roadmap.
 
 Expanded native Spark method support and explicit
 cross-environment access are tracked in the backlog.

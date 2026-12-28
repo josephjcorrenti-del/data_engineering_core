@@ -120,13 +120,15 @@ configuration contract.
 | level | INFO |
 | console | true |
 | persistent | false |
+| capture_parameters | false |
 | levels | No namespace overrides |
 
 - Project logging configuration establishes shared
   logging behavior.
 - Namespace-specific levels may override the general
   logging level.
-- Logger level inheritance uses native Python logging.
+- Namespace-specific filtering within a pipeline logging session is
+  handled by the execution logging router.
 - Structured JSON remains the standard logging format.
 - Physical log storage locations are supplied through
   environment configuration.

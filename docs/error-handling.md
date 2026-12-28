@@ -10,12 +10,21 @@ Invalid configuration fails before processing begins.
 Read, manipulation and write failures stop pipeline execution.
 Successful independent writes are not automatically rolled back.
 
-When processing fails after execution initialization, the pipeline:
+Complete pipeline execution initializes metadata before configuration
+preparation. On failure, the pipeline:
 
-1. Marks execution metadata as failed.
-2. Creates a structured error record.
-3. Persists the record when error storage is configured.
+1. Marks execution metadata as failed, with the applicable operation
+   status and completion timestamp. Subsequent operations are unexecuted.
+2. Persists failed execution metadata when execution storage is configured
+   and can be resolved.
+3. Creates and persists a structured error record when error storage is
+   configured and can be resolved.
 4. Propagates the original exception.
+
+Configuration preparation failures can be persisted when the environment
+storage configuration has already been resolved. Such failures may have
+no resolved pipeline name or operation ID. Earlier successful operation
+audit records are not discarded after a subsequent processing failure.
 
 Secondary error reporting failures do not replace the original
 processing exception.
@@ -47,9 +56,9 @@ can still be created and returned to independent callers.
 | error_id | Unique incident identifier |
 | timestamp | UTC error timestamp |
 | classification | Error classification |
-| operation | Applicable processing operation |
+| operation | Applicable instrumented function or reported operation name |
 | message | Safe diagnostic message |
-| execution | Execution metadata snapshot |
+| execution | Execution metadata snapshot, including applicable batch, execution, correlation and failed runtime operation identifiers |
 | exception | Native exception type and stack frames |
 | details | Additional project-supplied information |
 
@@ -109,8 +118,10 @@ SELECT
     classification,
     operation,
     message,
+    execution.batch_id,
     execution.execution_id,
     execution.correlation_id,
+    execution.operation_id,
     exception.type
 FROM read_files(
     '/Volumes/sandbox/operations/errors/*/*.json',
@@ -122,13 +133,12 @@ ORDER BY timestamp DESC;
 
 ## Limitations
 
-- Configuration failures occurring before execution metadata
-  initialization are logged but not automatically persisted as
-  structured execution error records.
+- Failure persistence requires the applicable operational storage
+  location to be resolvable. Failures before even execution metadata
+  initialization are not covered by the preparation failure test.
 - Operation identification from native tracebacks is best effort.
 - Independent error reporting callers must supply applicable
   execution metadata.
-- Per-operation execution status tracking is not yet implemented.
 - Automatic retries and cross-destination rollback are not provided.
 
 ## Integration Verification
@@ -151,3 +161,18 @@ the synthetic integration test.
 
 Compatibility was verified on the tested Databricks compute
 environment.
+
+Additional verification on 28-Dec-2026 (core commit 180f116) confirmed:
+
+- Missing pipeline configuration propagated FileNotFoundError and
+  persisted failed execution and error metadata with null operation ID.
+- Invalid SQL propagated AnalysisException and associated the error
+  record with the failed manipulation UUID.
+- The manifest retained a successful read, failed manipulation and
+  unexecuted write; the read audit survived the failure.
+- The persisted execution, error, audit and log records were accessible
+  independently through SQL.
+
+Schema inference can place empty objects such as details in rescued
+data. Operational reporting should define appropriate schemas rather
+than assume every field is inferred from every record.

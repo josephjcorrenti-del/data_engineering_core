@@ -54,7 +54,11 @@ platform-specific integration.
 | configuration | Configuration loading, resolution and validation |
 | environment | Execution environment selection |
 | location | Data location resolution |
-| execution | Execution identification, timestamps and status |
+| execution | Batch/execution/operation identification, status and persistence |
+| application_logging | Structured Python logging and instrumentation |
+| audit | Configurable operational metrics and audit persistence |
+| error_reporting | Structured error record creation and persistence |
+| provenance | Source identification, checksums and provenance persistence |
 | read | Data access |
 | view | Temporary view registration |
 | manipulate | SQL execution and transformation |
@@ -63,15 +67,14 @@ platform-specific integration.
 
 ## Processing Architecture
 
-    Project Configuration
-    Environment Configuration
-    Pipeline Configuration
+    Execution Initialization
               |
               v
+    Project / Environment / Pipeline Configuration
     Configuration Resolution
               |
               v
-    Execution Initialization
+    Operation Manifest and Logging Context
               |
               v
             Read
@@ -83,7 +86,10 @@ platform-specific integration.
             Write
               |
               v
-    Execution Completion
+    Execution Completion and Configured Metadata Persistence
+
+Operational logging, auditing and error reporting share applicable
+execution context. On failure, subsequent operations are not attempted.
 
 Read, manipulate and write are independently executable
 processing stages.
@@ -122,8 +128,8 @@ console output and persistent storage.
 Reusable instrumentation captures successful and failed operation
 durations and optionally captures explicitly selected input parameters.
 
-Pipeline logging includes preparation records, execution identifiers
-and correlation identifiers.
+Pipeline logging includes preparation records and applicable batch,
+execution, correlation and runtime operation identifiers.
 
 Execution-specific routing isolates cooperating Python execution
 contexts without requiring additional Spark actions.
@@ -139,8 +145,9 @@ Implemented through reusable structured error reporting with
 a versioned JSON contract, unique incident identifiers,
 execution metadata and native exception stack frames.
 
-Pipeline failures generate structured error records when
-error storage is configured.
+Pipeline failures generate structured error records when error storage
+is configured and can be resolved. Configuration preparation failures
+can be recorded before a logical pipeline or operation is available.
 
 Secondary reporting failures do not replace original
 processing exceptions.
@@ -180,8 +187,9 @@ with specific transactions. Caller-supplied userMetadata is preserved
 within a JSON metadata envelope.
 
 Audit records use a versioned JSON schema containing audit identifiers,
-UTC timestamps, execution and correlation identifiers, operation,
-dataset, physical location and collected metrics.
+UTC timestamps, applicable batch, execution, correlation and operation
+identifiers, operation type, dataset, physical location and collected
+metrics.
 
 Persistent audit records are stored individually under the configured
 environment audit location, partitioned by UTC date.
@@ -215,8 +223,8 @@ The versioned JSON contract includes:
   and references.
 - Acquisition timestamps and methods.
 - Preserved file locations and checksums.
-- Optional project, environment, pipeline, execution and
-  correlation identifiers.
+- Optional project, environment, pipeline, batch, execution,
+  correlation and operation identifiers.
 
 Creation timestamps identify when provenance records are created.
 Acquisition timestamps identify when source data was acquired.
@@ -245,17 +253,30 @@ Persistent provenance records are accessible through SQL.
 
 ### Execution Metadata
 
-Execution identification, correlation identifiers,
-timestamps and execution status are implemented.
+Execution metadata identifies batches, individual executions and
+configured processing operations using runtime identifiers. Optional
+caller-defined correlation identifiers are independent of those IDs.
+Logical operation names, order and status are recorded in an operation
+manifest.
 
-Persistent execution metadata reporting: TBD.
+Completed execution metadata is persisted as versioned JSON when
+execution storage is configured and can be resolved. Metadata is
+initialized before preparation, supporting failure reporting when the
+applicable storage configuration has been resolved.
 
-Failure metadata reporting: TBD.
+Databricks integration on 28-Dec-2026 verified a shared batch with two
+executions and five successful operations, matched audit records,
+persisted logs, and preparation and processing failure records. SQL
+access to these operational records was verified. Operational reporting
+models and retention policies remain consuming-project responsibilities.
+
+See [Execution Metadata](execution-metadata.md).
 
 ## Additional Planned Capabilities
 
 - Temporary dataset isolation and cleanup: TBD.
-- Configurable schema protection: TBD.
+- Expanded destination schema protection policies: TBD. Initial Delta
+  schema protection is implemented through native enforcement.
 - Explicit cross-environment access: TBD.
 - Expanded native Spark method support: TBD.
 - Data quality mechanisms: TBD.
@@ -287,6 +308,8 @@ Consuming projects own:
 - [Configuration Precedence](configuration-precedence.md)
 - [Pipeline Execution](pipeline-execution.md)
 - [Execution Metadata](execution-metadata.md)
+- [Application Logging](application-logging.md)
+- [Error Handling](error-handling.md)
 - [Data Access](data-access.md)
 - [Data Manipulation](data-manipulation.md)
 - [Data Persistence](data-persistence.md)

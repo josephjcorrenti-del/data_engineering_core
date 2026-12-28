@@ -16,7 +16,10 @@ Currently supported functionality includes:
 - SQL transformations.
 - Data persistence.
 - Pipeline coordination.
-- Execution identification and status tracking.
+- Batch, execution and operation identification and lifecycle tracking.
+- Structured application logging and error reporting.
+- Configurable operational auditing and execution metadata persistence.
+- Independent source provenance and checksums.
 
 See [Architecture](architecture.md) for implemented and
 planned capabilities. Capabilities marked TBD have not
@@ -36,7 +39,8 @@ Pipeline execution in Databricks requires:
 - Access to compatible compute.
 - Appropriate catalog, schema and storage permissions.
 
-Linux, Windows and macOS are supported development targets.
+Linux, Windows and macOS are development targets. Linux verification
+is complete; remaining cross-platform checks are tracked in the roadmap.
 
 A local Spark installation is not required for ordinary
 development and unit testing.
@@ -88,8 +92,19 @@ to be available without reinstalling the package.
 From the core repository, run:
 
 ```bash
-python -m pytest -q
+python -m pytest -q --ignore=tests/integration
 ```
+
+For optional local Spark integration testing, install the spark extra
+and use a compatible Java environment:
+
+```bash
+python -m pip install -e '.[dev,spark]'
+python -m pytest -q tests/integration
+```
+
+The two suites passed 607 and 16 tests respectively on 28-Dec-2026
+(core commit 180f116).
 
 Unit tests verify public interfaces, configuration behavior,
 processing coordination and relevant failure conditions.
@@ -116,8 +131,9 @@ Workspace/
     development_notebook
 ```
 
-Pull the latest repository changes before installing
-or updating the core.
+Select the intended Git branch and pull the latest repository changes
+before installing or updating the core. Verify the Git revision when
+testing a specific change.
 
 From a notebook in the parent workspace directory:
 
@@ -134,17 +150,23 @@ dbutils.library.restartPython()
 Verify the installation:
 
 ```python
-from data_engineering_core import pipeline
+import inspect
+from data_engineering_core import pipeline, execution
 from importlib.metadata import version
 
 print(version("data-engineering-core"))
+print(execution.__file__)
+print(inspect.signature(pipeline.run))
+assert "batch_id" in inspect.signature(pipeline.run).parameters
+assert hasattr(execution, "persist")
+assert hasattr(execution, "operation_manifest")
 ```
 
 When updating the core, pull the repository changes
 and reinstall the package.
 
 ```python
-%pip install --force-reinstall ./data_engineering_core
+%pip install --force-reinstall --no-cache-dir ./data_engineering_core
 ```
 
 Restart Python again before importing the updated package.
@@ -223,7 +245,18 @@ Create config/environments/dev.json:
 ```json
 {
     "catalog": "sandbox",
-    "storage_root": "/Volumes/sandbox"
+    "storage_root": "/Volumes/sandbox",
+    "operations": {
+        "logs": "operations/logs",
+        "audits": "operations/audits",
+        "errors": "operations/errors",
+        "executions": "operations/executions"
+    },
+    "logging": {
+        "level": "INFO",
+        "console": true,
+        "persistent": true
+    }
 }
 ```
 
@@ -250,6 +283,12 @@ CREATE SCHEMA IF NOT EXISTS sandbox.bronze;
 CREATE SCHEMA IF NOT EXISTS sandbox.silver;
 
 CREATE VOLUME IF NOT EXISTS sandbox.bronze.source_files;
+
+CREATE SCHEMA IF NOT EXISTS sandbox.operations;
+CREATE VOLUME IF NOT EXISTS sandbox.operations.logs;
+CREATE VOLUME IF NOT EXISTS sandbox.operations.audits;
+CREATE VOLUME IF NOT EXISTS sandbox.operations.errors;
+CREATE VOLUME IF NOT EXISTS sandbox.operations.executions;
 ```
 
 Create a synthetic CSV source file from a Python notebook:
@@ -365,14 +404,19 @@ result = pipeline.run(
     project_config="config/project.json",
     environment_name="dev",
     pipeline_config="example.json",
+    correlation_id="example_verification",
+    audit_override={"enabled": True, "persistent": True},
 )
 ```
 
-The result contains execution metadata and named DataFrames.
+The result contains execution metadata, named DataFrames and audit
+records. The execution-level override enables persisted audits for
+this run without changing the JSON configuration.
 
 ```python
 print(json.dumps(result["metadata"], indent=4))
 print(result["datasets"].keys())
+print(json.dumps(result["audits"], indent=4))
 ```
 
 See [Pipeline Execution](pipeline-execution.md).
@@ -421,30 +465,78 @@ The example uses overwrite persistence. Repeating the
 pipeline against unchanged source data should produce
 the same three records.
 
-Automatic operational auditing is TBD. The verification
-queries above are performed explicitly.
+Operational auditing automatically collects record counts for the
+configured read, named SQL result and write. Supported Delta writes
+also collect committed row counts from transaction history. The SQL
+queries above provide independent destination checks; they do not
+replace the operational audit records. Additional sums and other
+aggregation metrics can be configured for relevant operations using
+the [Pipeline Configuration](pipeline-configuration.md) contract.
+Automatic reconciliation is not part of the initial core.
 
 ## 14. Execution Metadata
 
-Each execution receives a unique execution identifier.
-
-Related executions may share a correlation identifier.
+Each execution receives a unique execution identifier and a batch
+identifier. Supply the batch_id from one run to additional related
+pipeline.run calls to keep them in the same batch. Each execution
+and configured processing operation still receives its own UUID4.
+Optional caller-defined correlation IDs default to null.
 
 ```python
-correlation_id = result["metadata"]["correlation_id"]
+metadata = result["metadata"]
+batch_id = metadata["batch_id"]
+execution_id = metadata["execution_id"]
+assert metadata["status"] == "success"
+assert all(op["status"] == "success" for op in metadata["operations"])
+print(batch_id, execution_id)
 ```
 
-Supply this identifier to a subsequent pipeline using
-the correlation_id parameter of pipeline.run.
+Execution metadata includes project, pipeline, environment, UTC
+timestamps, status, the ordered operation manifest and core version.
+The example enables execution and error persistence through its
+environment storage configuration. Successful read audits remain
+available if a later manipulation fails.
 
-Execution metadata includes project identification,
-pipeline identification, environment, timestamps,
-execution status and installed core package version.
+Read the persisted execution and audit records independently through
+Databricks SQL. Replace <execution-id> with the printed identifier:
 
-See [Execution Metadata](execution-metadata.md).
+```sql
+WITH operations AS (
+    SELECT e.batch_id, e.execution_id, e.pipeline,
+           o.sequence, o.operation_id, o.operation, o.status
+    FROM read_files(
+        '/Volumes/sandbox/operations/executions/',
+        format => 'json', multiLine => true,
+        recursiveFileLookup => true
+    ) e
+    LATERAL VIEW explode(e.operations) ops AS o
+    WHERE e.execution_id = '<execution-id>'
+), audits AS (
+    SELECT *
+    FROM read_files(
+        '/Volumes/sandbox/operations/audits/',
+        format => 'json', multiLine => true,
+        recursiveFileLookup => true
+    )
+    WHERE execution.execution_id = '<execution-id>'
+)
+SELECT o.pipeline, o.sequence, o.operation, o.status,
+       a.audit_id, a.metrics.record_count.value AS record_count
+FROM operations o
+LEFT JOIN audits a
+    ON o.execution_id = a.execution.execution_id
+    AND o.operation_id = a.execution.operation_id
+ORDER BY o.sequence;
+```
 
-Persistent execution metadata and failure metadata
-reporting are TBD.
+The synthetic example should return three successful operations, each
+with a count of three. This query uses the verified operational join
+pattern; it is an illustrative adaptation of the five-record integration
+test.
+
+See [Execution Metadata](execution-metadata.md),
+[Application Logging](application-logging.md) and
+[Error Handling](error-handling.md).
 
 ## 15. Independent Processing
 
@@ -484,15 +576,13 @@ See:
 
 The following capabilities remain under development:
 
-- Application logging: TBD.
-- Structured error reporting: TBD.
-- Operational auditing: TBD.
-- Source provenance: TBD.
-- Persistent execution metadata: TBD.
 - Temporary dataset isolation and cleanup: TBD.
-- Configurable schema protection: TBD.
+- Expanded schema protection policies: TBD (initial native Delta
+  schema protection is implemented).
 - Explicit cross-environment access: TBD.
 - Additional configuration formats: TBD.
+- Reusable data quality enforcement and automatic reconciliation: not
+  implemented in the initial core.
 
 Temporary views currently use the supplied Spark session
 and are not automatically removed.
@@ -511,8 +601,9 @@ implementation and integration requirements.
 
 Verify the Python environment and installed package.
 
-In Databricks, verify the Git folder is current,
-reinstall the package and restart Python.
+In Databricks, verify the Git folder is on the intended branch and
+revision, reinstall the package without cache and restart Python.
+The installed version number alone may not distinguish Git revisions.
 
 ### Configuration Failure
 
@@ -563,6 +654,8 @@ failure information.
 - [Data Persistence](data-persistence.md)
 - [Pipeline Execution](pipeline-execution.md)
 - [Execution Metadata](execution-metadata.md)
+- [Application Logging](application-logging.md)
+- [Error Handling](error-handling.md)
 
 ### Development
 

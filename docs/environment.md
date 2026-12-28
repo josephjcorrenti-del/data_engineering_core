@@ -74,7 +74,13 @@ not mandatory core defaults.
 - Operational storage locations are relative to the
   configured storage root.
 - Locations are required when their corresponding
-  persistent functionality is used.
+  persistent functionality is used. Configuring operations.executions
+  enables completed execution metadata persistence; operations.errors
+  enables structured pipeline error persistence when storage can be
+  resolved. Persistent logging and auditing also require their respective
+  configuration flags.
+- The quality location reserves storage for planned data quality
+  reporting; configuring it does not implement data quality checks.
 - Environment-specific storage roots provide physical
   separation between environments.
 - The core manages operational record formats, filename

@@ -15,6 +15,9 @@ and execution lifecycle management.
 | execution.start | Initialize execution metadata |
 | execution.success | Record successful completion |
 | execution.failure | Record unsuccessful completion |
+| execution.operation_manifest | Identify configured operations in order |
+| execution.operation | Track operation context and status |
+| execution.persist | Persist completed execution metadata |
 
 ## Configuration Preparation
 
@@ -33,7 +36,9 @@ Configuration preparation must succeed before data
 processing begins.
 
 Execution-level audit overrides and caller-provided
-dataset names are supported.
+dataset names are supported. Optional batch_id and correlation_id
+arguments to pipeline.run identify related activity without changing
+pipeline configuration.
 
 ## Processing Coordination
 
@@ -58,19 +63,31 @@ configuration.
 
 ## Execution Lifecycle
 
-The run function coordinates configuration preparation,
-execution initialization, processing and completion.
+The run function initializes execution metadata before configuration
+preparation. After successful preparation, it establishes the ordered
+operation manifest, configures logging and coordinates processing.
 
 Successful execution returns a dictionary containing:
 
-- Execution metadata.
-- Named DataFrames.
+- metadata: Execution metadata and operation manifest.
+- datasets: Named DataFrames.
+- audits: Collected audit records, independent of audit persistence.
 
-Processing failures stop subsequent stages, update
-execution status and propagate the original exception.
+Processing failures stop subsequent operations and propagate the
+original exception. Completed operations retain their status and
+persisted audit records; the failed operation is recorded and later
+operations remain unexecuted.
 
-Configuration preparation failures occur before execution
-metadata is initialized.
+Completed execution metadata is persisted when the environment
+execution storage location is configured and can be resolved.
+Configuration preparation failures also receive execution metadata,
+and failed execution and error records can be persisted when the
+required storage configuration has been resolved. Project or
+pipeline identity may be unavailable.
+
+Secondary failure-reporting errors do not replace the original
+processing exception. See [Execution Metadata](execution-metadata.md)
+and [Error Handling](error-handling.md).
 
 ## Caller-Provided Datasets
 
@@ -98,17 +115,18 @@ Configuration-driven Bronze ingestion and Silver SQL
 transformation have been demonstrated in Databricks
 using synthetic data in the pigeon_research project.
 
-Additional integration and operational capabilities
-remain under development.
+On 28-Dec-2026, core commit 180f116 passed 607 unit and 16 local
+Spark integration tests. Databricks verified a shared Bronze-to-Silver
+batch, five successful operations with matching audit records,
+structured logs, execution and error persistence, and a failed
+manipulation with an unexecuted write. SQL verified persisted
+execution, audit, error and log records.
 
 ## Remaining Integration
 
-- Execution logging.
-- Operational auditing.
-- Failure metadata reporting.
-- Secondary reporting failure protection.
 - Temporary dataset lifecycle management.
-- Remaining Databricks integration verification.
+- Outstanding integration scenarios and cross-platform verification
+  identified in the [Development Roadmap](todo-list.md).
 
 ## Governing Decisions
 

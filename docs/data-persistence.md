@@ -71,16 +71,28 @@ Native schema management options are supported.
 The core does not automatically enable overwriteSchema
 or mergeSchema.
 
-Configurable schema protection and actual Delta schema
-behavior require further implementation and verification.
+Initial schema protection uses native Delta schema enforcement.
+Explicit overwriteSchema and mergeSchema options remain available.
+Databricks verification of incompatible changes, unauthorized columns
+and explicitly authorized schema replacement is documented in
+Decision 023. Strict schema equality is not imposed by the core.
+
+## Operational Integration
+
+Configured writes participate in application logging, operational
+auditing and pipeline failure handling. Supported writes use Spark
+Observation for submitted metrics and correlated Delta history for
+committed metrics. Optional destination verification is independent.
+Audit failures propagate without automatic rollback of completed writes.
+
+Databricks verification on 28-Dec-2026 confirmed two Delta writes with
+five submitted and five committed records each, with audit records
+matched to the corresponding runtime operation identifiers.
 
 ## Remaining Integration
 
-- Configurable schema protection.
-- Application logging.
-- Operational auditing.
-- Error handling.
-- Databricks integration verification.
+- Expanded schema protection policies, write mode coverage and other
+  integration requirements identified in the development roadmap.
 
 ## Governing Decisions
 
