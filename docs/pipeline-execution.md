@@ -29,6 +29,14 @@ settings are used.
 
 Environment selection is explicit.
 
+Configuration-driven preparation enforces local path boundaries after
+resolving symbolic links: project configuration and its configured
+directories stay within the project root; pipeline configuration stays
+within the pipeline directory; configured SQL files stay within the
+project root. An escaping path raises ValueError before processing.
+Independent SQL file and JSON readers remain unrestricted by this
+configuration-driven policy.
+
 Configuration precedence and validation are delegated
 to the configuration module.
 

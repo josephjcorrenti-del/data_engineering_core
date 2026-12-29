@@ -17,7 +17,12 @@ The installed version number alone may not distinguish Git revisions.
 Verify project configuration, environment selection,
 pipeline configuration and SQL file paths.
 
-Use pipeline.prepare to inspect resolved configuration.
+Use pipeline.prepare to inspect resolved configuration. A path
+containment ValueError indicates a project configuration, directory,
+pipeline configuration or SQL path resolving outside its designated
+boundary. Check symbolic links as well as the supplied path. Use
+project-relative configuration paths; independent file APIs remain
+available when explicitly reading a different filesystem location.
 
 ### Data Access Failure
 

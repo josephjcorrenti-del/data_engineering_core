@@ -126,7 +126,12 @@ its source dataset name.
 
 Configured locations may inherit from defaults. Absolute file paths,
 URI schemes, drive-qualified paths and parent traversal are rejected
-in relative configured paths. Configured table locations must use
+in relative configured paths. Local preparation also checks resolved
+path containment for the project configuration, configured directories,
+pipeline configuration and SQL files, including symbolic links.
+Explicit project and pipeline configuration paths supplied by callers
+may be absolute only within their respective allowed directories.
+Configured table locations must use
 schema.table, not catalog.schema.table. Direct API wrappers accept
 physical locations and do not impose the configured environment
 validation. Native permissions remain applicable.

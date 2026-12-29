@@ -21,6 +21,7 @@ from data_engineering_core import (
     environment,
     error_reporting,
     execution,
+    location,
     manipulate,
     read,
     view,
@@ -35,7 +36,11 @@ def _load_project_environment(
     resolved: dict[str, Any] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Load project and environment without requiring a pipeline."""
-    project = configuration.load(root / project_config)
+    project = configuration.load(
+        location._within_directory(
+            root, project_config, "Project configuration"
+        )
+    )
     configuration.validate_project(project)
 
     if resolved is not None:
@@ -45,7 +50,10 @@ def _load_project_environment(
 
     environment_path = environment.resolve_environment_config(
         environment_name,
-        root / directories["environments"],
+        location._within_directory(
+            root, directories["environments"],
+            "Environment configuration directory",
+        ),
     )
 
     environment_config = configuration.load(environment_path)
@@ -75,17 +83,33 @@ def prepare(
     )
 
     directories = project["directories"]
+    pipeline_directory = location._within_directory(
+        root, directories["pipelines"], "Pipeline configuration directory"
+    )
     processing_config = configuration.load(
-        root / directories["pipelines"] / pipeline_config
+        location._within_directory(
+            pipeline_directory, pipeline_config, "Pipeline configuration"
+        )
     )
 
-    return configuration.resolve_configuration(
+    config = configuration.resolve_configuration(
         project,
         environment_config,
         processing_config,
         audit_override=audit_override,
         available_datasets=available_datasets,
     )
+
+    # Reject paths escaping the project before any configured processing.
+    if "sql" in directories:
+        location._within_directory(
+            root, directories["sql"], "SQL directory"
+        )
+
+    for step in config["pipeline"].get("manipulate", []):
+        location._within_directory(root, step["sql"], "SQL file")
+
+    return config
 
 
 @instrument()

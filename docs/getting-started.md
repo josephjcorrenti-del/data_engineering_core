@@ -381,10 +381,9 @@ LEFT JOIN audits a
 ORDER BY o.sequence;
 ```
 
-The synthetic example should return three successful operations, each
-with a count of three. This query uses the verified operational join
-pattern; it is an illustrative adaptation of the five-record integration
-test.
+The synthetic example returns three successful operations, each
+with a count of three. This exact query was verified in Databricks on
+29-Dec-2026.
 
 See [Execution Metadata](execution-metadata.md),
 [Application Logging](application-logging.md) and
@@ -434,6 +433,18 @@ See:
 - [Data Access](data-access.md)
 - [Data Manipulation](data-manipulation.md)
 - [Data Persistence](data-persistence.md)
+
+## Tutorial verification
+
+On 29-Dec-2026, the documented configuration and SQL examples were
+executed in a disposable domain_project using the Git-folder
+installation route (core 0.1.0, execution-metadata-verification branch).
+Execution 2ca41c61-3787-41c5-964f-23b79875063c recorded successful read,
+manipulation and write operations. The verified result had three rows,
+integer id and amount, string name, and an amount sum of 600. All three
+persisted audits joined to their operations, with record counts of
+three. Managed views were cleaned up and independent read, SQL and
+copy-table write passed.
 
 ## 13. Current limitations
 

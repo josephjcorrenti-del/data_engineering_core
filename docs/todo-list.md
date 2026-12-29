@@ -227,12 +227,17 @@
 - [x] Document error reporting and source provenance.
 - [x] Document Databricks installation, execution and observed limitations.
 - [x] Document troubleshooting guidance.
-- [ ] Verify the documented tutorial end to end in Databricks on the
+- [x] Verify the documented tutorial end to end in Databricks on the
   intended distributed core revision.
 
 ### Developer Onboarding
 
 - [ ] Reconcile outstanding architectural decisions and implementation gaps.
+  - [x] Review Phase 1 decisions, implementation and remaining roadmap.
+  - [x] Enforce configured local path boundaries under Decision 014 and
+    verify with focused automated tests (15 passed on Linux).
+  - [ ] Verify full regression tests and Databricks configuration path
+    containment on the updated revision.
 - [x] Review user documentation against implemented functionality.
 - [x] Document contributor setup, testing, packaging and distribution.
 - [x] Update README and documentation navigation.

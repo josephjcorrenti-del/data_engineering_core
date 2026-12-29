@@ -76,6 +76,10 @@ not mandatory core defaults.
 | sql | SQL source directory | When SQL manipulation is used |
 
 - Directory locations are relative to the project root.
+- Preparation rejects project configuration or configured directories
+  resolving outside the project root, including through symbolic links.
+  Pipeline configuration must remain inside the selected pipeline
+  directory; configured SQL files must remain inside the project root.
 - The project defines its directory organization.
 - The core shall not impose a medallion directory structure.
 - Directory organization remains independent of physical

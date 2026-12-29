@@ -330,6 +330,16 @@ Credentials shall never be committed to source control.
   designated configuration directories.
 - Configuration resolution shall not permit access to files
   outside the designated configuration directory.
+- Configuration-driven preparation shall keep project configuration
+  and configured directories within the resolved project root.
+  Pipeline configuration shall remain within its configured directory.
+- Configured SQL file paths shall remain within the project root.
+  Directory containment shall be checked after local path resolution,
+  including symbolic links. Caller-supplied absolute paths to project
+  or pipeline configuration remain permissible inside their respective
+  boundaries; JSON-configured relative paths remain relative.
+- Independent file readers and independent SQL file execution shall
+  remain available for explicit caller-supplied filesystem paths.
 - Explicit configuration values shall override applicable defaults.
 - Pipeline configuration shall not silently redirect processing
   to another execution environment.

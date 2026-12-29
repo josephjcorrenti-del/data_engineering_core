@@ -16,9 +16,13 @@ lower-level functions only when you need the additional control.
 See [Pipeline execution](pipeline-execution.md).
 
 Use run for the complete lifecycle. project_root is the consuming project
-directory; project_config is its project JSON path; environment_name is
-the explicit JSON stem; pipeline_config is relative to the configured
-pipeline directory. spark is the supplied Spark session. datasets maps
+directory; project_config identifies its project JSON file;
+environment_name is the explicit JSON stem; pipeline_config identifies
+a file within the configured pipeline directory. Relative paths are
+recommended; absolute configuration arguments remain permitted inside
+their designated directories. Preparation rejects paths resolving
+outside these boundaries, including symbolic links. spark is the
+supplied Spark session. datasets maps
 caller-defined names to DataFrames from that session; available_datasets
 is the collection of those names passed to prepare. audit_override is
 an execution-specific audit settings dictionary. batch_id groups related

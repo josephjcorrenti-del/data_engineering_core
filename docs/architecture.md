@@ -115,6 +115,14 @@ JSON is the initial supported serialization format.
 Configuration processing uses Python dictionaries and
 remains independent of serialization format.
 
+Configuration-driven local paths remain within their designated
+directories after path resolution. Project configuration, configured
+directories and SQL files remain within the project root; pipeline
+configuration remains within its configured pipeline directory.
+Independent JSON and SQL file readers retain their native caller-
+supplied path behavior. Remote storage paths remain a separate
+responsibility. See Decision 014.
+
 Additional configuration loaders: TBD.
 
 ## Operational Architecture
@@ -276,11 +284,46 @@ models and retention policies remain consuming-project responsibilities.
 
 See [Execution Metadata](execution-metadata.md).
 
+## Phase 1 Reconciliation
+
+The minimum viable core is evaluated against the governing decisions
+and the Phase 1 roadmap, not against every planned future capability.
+
+- Decisions 001-010 and 024: reusable domain-independent package,
+  repository separation, development governance and user documentation.
+- Decisions 011, 016, 019, 021 and 022: operational logging, auditing,
+  metadata, failure incidents and source provenance have local and
+  Databricks verification.
+- Decisions 012, 015, 018, 023 and 025: configured Spark reads, SQL
+  manipulation, Delta persistence and coordinated or independent
+  processing have local and Databricks verification.
+- Decisions 013 and 017: automated testing and cross-platform CI
+  established. Current-revision verification remains a release gate.
+- Decision 014: explicit environment selection and configuration
+  precedence are verified. Review identified missing local path
+  containment during pipeline preparation. The gap has been
+  corrected and verified in focused local tests; full regression
+  and Databricks verification are outstanding.
+- Decision 020: generic data quality rule execution and reporting
+  remain Phase 2 requirements. Project-defined data quality,
+  retention, operational reporting and domain architecture belong
+  to consuming projects.
+
+Managed temporary view cleanup is implemented through an explicit
+consuming scope, verified in local Spark and Databricks on 29-Dec-2026.
+Full shared-session concurrency isolation is not provided. Native
+schema enforcement is the initial destination protection mechanism.
+The Phase 2 roadmap retains expanded auditing, including precision,
+write-mode and performance checks, no-op Observation behavior and CSV
+destination verification. The backlog retains additional platform,
+native Spark and persisted-data-modification requirements.
+
+The independent tutorial passed on 29-Dec-2026. The final Phase 1
+integration requirement is the initial real Bronze ingestion in
+pigeon_research.
+
 ## Additional Planned Capabilities
 
-- Managed temporary view cleanup is implemented through an explicit
-  consuming scope, verified in local Spark and Databricks on 29-Dec-2026.
-  Full shared-session concurrency isolation is not provided.
 - Expanded destination schema protection policies: TBD. Initial Delta
   schema protection is implemented through native enforcement.
 - Explicit cross-environment access: TBD.

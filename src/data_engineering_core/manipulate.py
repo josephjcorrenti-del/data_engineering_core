@@ -14,7 +14,7 @@ from data_engineering_core.application_logging import instrument
 from pathlib import Path
 from typing import Any
 
-from data_engineering_core import audit, view
+from data_engineering_core import audit, location, view
 
 
 @instrument()
@@ -57,7 +57,9 @@ def steps(
         configuration["pipeline"].get("manipulate", [])
     ):
         with execution.operation(metadata, "manipulate", index):
-            path = Path(project_root) / definition["sql"]
+            path = location._within_directory(
+                project_root, definition["sql"], "SQL file"
+            )
             dataframe = sql_file(spark, path)
 
             if "result" in definition:

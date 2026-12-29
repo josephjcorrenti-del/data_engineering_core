@@ -79,6 +79,11 @@ passed 607 unit and 16 local Spark integration tests; platform
 verification included successful and failed pipeline executions and
 SQL access to operational records.
 
+On 29-Dec-2026, 632 unit tests and 20 local Spark integration tests
+passed, plus three subtests, after the initialization failure reporting
+implementation. The Getting Started tutorial also passed in Databricks
+using a separate synthetic consuming project.
+
 On 29-Dec-2026, a wheel from commit aa8d0c5 (0.1.0) was built,
 installed into a clean virtual environment and import/dependency
 verified. See [Developer Setup and Distribution](docs/developer-setup.md).

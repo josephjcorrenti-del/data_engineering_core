@@ -8,7 +8,26 @@
 
 """Resolve logical locations against environment infrastructure."""
 
+from pathlib import Path
+
 from data_engineering_core.application_logging import instrument
+
+
+def _within_directory(
+    directory: str | Path,
+    name: str | Path,
+    description: str,
+) -> Path:
+    """Resolve a local configured path without leaving its owner directory."""
+    root = Path(directory).resolve()
+    path = (root / name).resolve()
+
+    if not path.is_relative_to(root):
+        raise ValueError(
+            f"{description} must resolve within its designated directory."
+        )
+
+    return path
 
 
 @instrument()
