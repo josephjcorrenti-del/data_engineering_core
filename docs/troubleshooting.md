@@ -1,0 +1,70 @@
+# Troubleshooting
+
+Inspect the original exception first. Use persisted operational records
+when available; failures before required configuration or execution
+metadata is available may not have persistent records.
+
+### Package Import Failure
+
+Verify the Python environment and installed package.
+
+In Databricks, verify the Git folder is on the intended branch and
+revision, reinstall the package without cache and restart Python.
+The installed version number alone may not distinguish Git revisions.
+
+### Configuration Failure
+
+Verify project configuration, environment selection,
+pipeline configuration and SQL file paths.
+
+Use pipeline.prepare to inspect resolved configuration.
+
+### Data Access Failure
+
+Verify that the source exists and that the selected
+compute and user have appropriate permissions.
+
+Verify the resolved catalog and storage locations.
+
+### SQL Failure
+
+Verify logical dataset names, column names,
+data types and native Spark SQL syntax.
+
+### Persistence Failure
+
+Verify destination permissions, schema compatibility,
+write mode and native Spark options.
+
+Inspect the original exception for platform-specific
+failure information.
+### Temporary view conflicts or missing views
+
+Core currently uses createOrReplaceTempView in the supplied Spark
+session. Use distinct logical names or separate compatible execution
+sessions. Do not drop a view while a returned lazy DataFrame still
+depends on it. Spark Connect can resolve the view again on a later
+action. Execution-scoped automatic cleanup is outstanding.
+
+### Audit metric unavailable or incorrect
+
+Check the audit operation, metric method and status before comparing
+values. A missing correlated Delta commit is not zero committed rows.
+Compare counts at the same grain; destination verification can include
+preexisting or concurrent data. Invalid aggregate expressions fail
+processing. Refer to [Operational Auditing](operational-auditing.md).
+
+### No persistent operational records
+
+Check the selected environment, resolved storage locations, flags for
+logging and auditing, and access permissions. Error and execution
+persistence depend on the respective configured storage locations.
+Provenance persistence must be explicitly requested. For a failed
+pipeline, the original exception propagates instead of a result
+dictionary; inspect records that were persisted before failure.
+
+### Native writer mode or option rejected
+
+Compare the failing parameter with a native Spark call in the same
+runtime. In the tested Databricks environment, errorifexists was
+rejected but error worked. See [Databricks Usage](databricks.md).

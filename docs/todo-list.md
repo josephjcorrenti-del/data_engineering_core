@@ -28,14 +28,15 @@
 
 ### Development Standards
 
-- [ ] Establish cross-platform continuous integration.
+- [x] Establish cross-platform continuous integration.
+  - Matrix defined in .github/workflows/ci.yml; OS verification below.
   - [x] Standardize source encoding and line endings.
   - [x] Verify Linux compatibility.
   - [ ] Verify Windows compatibility.
   - [ ] Verify macOS compatibility.
 - [x] Establish standard source file header templates.
 - [x] Apply commenting standards to existing source files.
-- [ ] Document cross-platform development setup.
+- [x] Document cross-platform development setup.
 
 ### Configuration and Environment
 
@@ -194,48 +195,68 @@
 ### Integration and Distribution
 
 - [x] Verify execution in Databricks.
-- [ ] Verify native Spark parameter and option handling.
-- [ ] Verify independent read execution.
+- [x] Verify native Spark parameter and option handling.
+- [x] Verify independent read execution.
 - [x] Verify read-to-write execution.
 - [x] Verify operational logging.
 - [x] Verify audit metric accuracy.
 - [x] Verify audit failure behavior.
 - [x] Verify error reporting.
-- [ ] Verify source provenance functionality.
-- [ ] Package core for consumption by a domain project.
+- [x] Verify source provenance functionality.
+- [x] Package core for consumption by a domain project.
 - [x] Verify consumption by pigeon_research.
 - [ ] Verify initial Bronze ingestion in pigeon_research.
 
+### User Documentation
+
+- [x] Establish a user-oriented documentation index.
+- [x] Establish Getting Started documentation.
+- [x] Document a configuration-driven pipeline example.
+- [x] Document configuration scopes, properties, defaults and precedence.
+- [x] Document public Python interfaces and independent processing.
+- [x] Document application logging and execution metadata.
+- [x] Document operational auditing and control totals.
+- [x] Document error reporting and source provenance.
+- [x] Document Databricks installation, execution and observed limitations.
+- [x] Document troubleshooting guidance.
+- [ ] Verify the documented tutorial end to end in Databricks on the
+  intended distributed core revision.
+
 ### Developer Onboarding
 
-- [ ] Reconcile temporary and permanent architectural decisions.
-- [ ] Review documentation against implemented functionality.
-- [ ] Establish Getting Started documentation.
-- [ ] Document cross-platform development setup.
-- [ ] Document Databricks installation and execution.
-- [ ] Document a working configuration-driven pipeline.
-- [ ] Update README and documentation navigation.
+- [ ] Reconcile outstanding architectural decisions and implementation gaps.
+- [x] Review user documentation against implemented functionality.
+- [x] Document contributor setup, testing, packaging and distribution.
+- [x] Update README and documentation navigation.
 
 ## Phase 2 - Core Expansion
 
 ### Pipeline Expansion
 
-- [ ] Support multiple input datasets.
-- [ ] Support multiple output datasets.
-- [ ] Coordinate reading, manipulation and writing.
-- [ ] Support manipulation without persistence.
-- [ ] Support SQL-generated datasets without input reads.
-- [ ] Support writing caller-provided datasets.
-- [ ] Support configurable native write modes.
+Initial support is already implemented in Phase 1. Checked items below
+record implementation, not complete Databricks verification of expanded
+scenarios. The remaining verification items are retained.
+
+- [x] Support multiple input datasets.
+- [x] Support multiple output datasets.
+- [x] Coordinate reading, manipulation and writing.
+- [x] Support manipulation without persistence.
+- [x] Support SQL-generated datasets without input reads.
+- [x] Support writing caller-provided datasets.
+- [x] Support configurable native write modes.
 - [ ] Verify partial failure behavior.
 - [ ] Verify expanded pipeline execution through automated tests.
 
 ### Audit Expansion
 
-- [ ] Support configurable SQL audit expressions.
-- [ ] Support multiple metrics within a single aggregation.
-- [ ] Distinguish submitted and actual written record counts.
-- [ ] Support configurable destination verification.
+Initial configured aggregation, submitted/committed counts and optional
+destination verification are implemented. Native/runtime limitations and
+expanded verification remain open.
+
+- [x] Support configurable SQL audit expressions.
+- [x] Support multiple metrics within a single aggregation.
+- [x] Distinguish submitted and actual written record counts.
+- [x] Support configurable destination verification.
 - [ ] Verify audit metric precision.
 - [ ] Verify audit behavior across supported write modes.
 - [ ] Verify audit collection performance.

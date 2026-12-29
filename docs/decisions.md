@@ -910,6 +910,16 @@ Strict schema equality is not imposed by the core.
 - Public interfaces shall be documented using language-native
   documentation conventions.
 - Python public interfaces shall use appropriate docstrings.
+- User documentation shall distinguish configuration-driven execution
+  from independent public functions and describe parameters, defaults,
+  returns, failure behavior, operational integration and known limits.
+- Configuration reference documentation shall identify property types,
+  required values, defaults, applicable scopes and precedence.
+- User guides shall be distinguished from contributor setup and
+  architecture/governance documentation. Examples shall use safe
+  development data and explain destructive persistence behavior.
+- Verification evidence shall distinguish implemented functionality,
+  tested platform behavior and outstanding requirements.
 - JSON shall remain standards-compliant without introducing
   nonstandard comment syntax.
 - Descriptive JSON properties may be used where supported

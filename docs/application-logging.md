@@ -73,6 +73,11 @@ with application_logging.session(config):
     dataframe = read.csv(spark, "measurements.csv")
 ```
 
+An explicit session may accept existing execution metadata to correlate
+logs. When omitted, a session generates logging context identifiers;
+this is not a complete tracked pipeline execution. See
+[Python API Reference](python-api.md).
+
 Without an explicit logging session, instrumented core functions use
 the consuming application's existing Python logging configuration.
 

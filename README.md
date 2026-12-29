@@ -5,12 +5,10 @@ domain projects.
 
 ## Getting Started
 
-New developers should begin with the
-[Getting Started Guide](docs/getting-started.md).
-
-The guide covers local installation, automated testing,
-Databricks installation, project configuration and
-pipeline execution.
+Data engineers consuming core should begin with the
+[Getting Started Guide](docs/getting-started.md) and
+[User Guide](docs/user-guide.md). Contributors should use
+[Developer Setup and Distribution](docs/developer-setup.md).
 
 ## Objectives
 
@@ -47,7 +45,24 @@ pipeline execution.
 
 ## Documentation
 
+### Users
+
 - [Getting Started](docs/getting-started.md)
+- [User Guide](docs/user-guide.md)
+- [Configuration Reference](docs/configuration-reference.md)
+- [Python API Reference](docs/python-api.md)
+- [Databricks Usage](docs/databricks.md)
+- [Operational Auditing](docs/operational-auditing.md)
+- [Source Provenance](docs/source-provenance.md)
+- [Troubleshooting](docs/troubleshooting.md)
+
+### Contributors
+
+- [Developer Setup and Distribution](docs/developer-setup.md)
+- [Source Templates](docs/source-templates.md)
+
+### Architecture and Governance
+
 - [Architecture](docs/architecture.md)
 - [Architectural Decisions](docs/decisions.md)
 - [Development Roadmap](docs/todo-list.md)
@@ -63,6 +78,10 @@ using synthetic integration data. On 28-Dec-2026, core commit 180f116
 passed 607 unit and 16 local Spark integration tests; platform
 verification included successful and failed pipeline executions and
 SQL access to operational records.
+
+On 29-Dec-2026, a wheel from commit aa8d0c5 (0.1.0) was built,
+installed into a clean virtual environment and import/dependency
+verified. See [Developer Setup and Distribution](docs/developer-setup.md).
 
 The framework remains under active development.
 

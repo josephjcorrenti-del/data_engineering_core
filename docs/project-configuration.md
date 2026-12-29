@@ -110,8 +110,9 @@ Examples:
   defaults.
 - Unconfigured native parameters retain Spark behavior.
 
-See pipeline-configuration.md for the shared processing
-configuration contract.
+See [Configuration Reference](configuration-reference.md) and
+[Pipeline Configuration](pipeline-configuration.md) for the shared
+processing configuration contract.
 
 ## Logging Configuration
 

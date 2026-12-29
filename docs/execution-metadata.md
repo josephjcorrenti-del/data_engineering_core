@@ -93,7 +93,8 @@ Configuration validation and environment selection remain separate
 responsibilities.
 
 The success and failure functions update the supplied metadata
-dictionary in place.
+dictionary in place. See [Python API Reference](python-api.md)
+for full signatures.
 
 ## Execution Lifecycle
 

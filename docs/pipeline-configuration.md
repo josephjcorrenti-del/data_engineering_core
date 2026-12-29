@@ -242,6 +242,10 @@ unnamed. Each operation receives a separate runtime UUID4.
 
 See [Execution Metadata](execution-metadata.md).
 
+For a complete property/type/default table see
+[Configuration Reference](configuration-reference.md). For audit record
+semantics and examples see [Operational Auditing](operational-auditing.md).
+
 ## Implementation Scope
 
 This document defines the initial configuration contract.

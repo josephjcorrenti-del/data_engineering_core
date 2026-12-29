@@ -58,8 +58,11 @@ rejected during configuration validation.
 Processing functionality remains independently callable
 through the read, manipulate and write modules.
 
-The execute function expects resolved and validated
-configuration.
+The execute function expects resolved and validated configuration.
+It returns named DataFrames and does not initialize or complete
+metadata, configure logging, or persist execution records by itself.
+For complete lifecycle management, use run. See
+[Python API Reference](python-api.md).
 
 ## Execution Lifecycle
 
@@ -76,7 +79,10 @@ Successful execution returns a dictionary containing:
 Processing failures stop subsequent operations and propagate the
 original exception. Completed operations retain their status and
 persisted audit records; the failed operation is recorded and later
-operations remain unexecuted.
+operations remain unexecuted. Spark DataFrames may be lazy: a
+successful manifest entry means the configured operation returned without
+an observed exception, not that all future actions on its DataFrame
+are guaranteed to succeed.
 
 Completed execution metadata is persisted when the environment
 execution storage location is configured and can be resolved.
@@ -107,7 +113,9 @@ The pipeline currently uses the supplied Spark session.
 
 Temporary views are not automatically removed.
 
-Execution-scoped isolation and cleanup remain outstanding.
+Execution-scoped isolation and cleanup remain outstanding. An earlier
+Spark Connect action does not guarantee that a dependent DataFrame can
+still be evaluated after dropping a view. See [Databricks Usage](databricks.md).
 
 ## Integration Status
 

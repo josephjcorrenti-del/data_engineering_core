@@ -300,6 +300,10 @@ Consuming projects own:
 
 ## Related Documentation
 
+- [User Guide](user-guide.md)
+- [Python API Reference](python-api.md)
+- [Developer Setup and Distribution](developer-setup.md)
+
 - [Architectural Decisions](decisions.md)
 - [Development Roadmap](todo-list.md)
 - [Project Configuration](project-configuration.md)

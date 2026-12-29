@@ -78,7 +78,9 @@ not mandatory core defaults.
   enables completed execution metadata persistence; operations.errors
   enables structured pipeline error persistence when storage can be
   resolved. Persistent logging and auditing also require their respective
-  configuration flags.
+  configuration flags. Provenance requires an explicit persistence request;
+  a storage location alone does not create provenance records. See
+  [Source Provenance](source-provenance.md).
 - The quality location reserves storage for planned data quality
   reporting; configuring it does not implement data quality checks.
 - Environment-specific storage roots provide physical

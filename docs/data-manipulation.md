@@ -27,6 +27,24 @@ the project repository.
 
 Native exceptions propagate to the caller.
 
+## Examples
+
+```python
+from data_engineering_core import manipulate, read, view
+
+df = read.table(spark, "sandbox.silver.example_measurements")
+view.register(df, "measurements")
+result = manipulate.sql(
+    spark, "SELECT SUM(amount) AS total_amount FROM measurements"
+)
+result.show()
+```
+
+sql_file(spark, path) reads the SQL text and passes it to Spark.
+An independently registered view can replace a session view of the same
+name; do not drop it before all dependent lazy DataFrames are consumed.
+Direct calls do not automatically audit. See [Python API Reference](python-api.md).
+
 ## Named Datasets
 
 Spark DataFrames are the standard processing objects.

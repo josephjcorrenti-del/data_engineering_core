@@ -135,7 +135,10 @@ ORDER BY timestamp DESC;
 
 - Failure persistence requires the applicable operational storage
   location to be resolvable. Failures before even execution metadata
-  initialization are not covered by the preparation failure test.
+  initialization are outside the current pipeline failure-persistence
+  path (execution.start precedes the processing try block). This is
+  separate from failures during configuration preparation, which were
+  verified when storage could be resolved.
 - Operation identification from native tracebacks is best effort.
 - Independent error reporting callers must supply applicable
   execution metadata.

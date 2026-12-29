@@ -44,6 +44,31 @@ Shared location resolution is provided by location.py.
 
 Direct reader calls accept physical locations.
 
+## Examples
+
+```python
+from data_engineering_core import read
+
+df = read.csv(
+    spark,
+    "/Volumes/sandbox/bronze/source_files/example.csv",
+    options={"header": True, "inferSchema": False},
+)
+typed = read.csv(
+    spark,
+    "/Volumes/sandbox/bronze/source_files/example.csv",
+    schema="id INT, name STRING, amount INT",
+    options={"header": True},
+)
+table = read.table(spark, "sandbox.silver.example_measurements")
+```
+
+Direct reads return Spark DataFrames; use native actions to inspect them.
+Native exceptions may be deferred until an action. Direct readers do
+not automatically create execution or audit records.
+
+See [Python API Reference](python-api.md).
+
 ## Configured Inputs
 
 read.inputs consumes resolved pipeline configuration.
@@ -68,8 +93,9 @@ in Databricks on 28-Dec-2026.
 ## Remaining Integration
 
 - Execution-scoped temporary view lifecycle.
-- Outstanding independent read and native option integration checks
-  identified in the development roadmap.
+Independent CSV parameter/option and catalog read verification passed
+in Databricks on 28-Dec-2026. See [Databricks Usage](databricks.md).
+Broader native parameter coverage remains incremental.
 
 Expanded native Spark method support and explicit
 cross-environment access are tracked in the backlog.
