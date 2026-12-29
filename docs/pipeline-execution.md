@@ -177,8 +177,10 @@ execution, audit, error and log records.
 
 ## Remaining Integration
 
-- Local Spark and Databricks verification of managed temporary view scopes.
-- Outstanding integration scenarios and cross-platform verification
+Managed temporary view scopes were verified in local Spark and
+Databricks on 29-Dec-2026.
+
+- Outstanding integration scenarios
   identified in the [Development Roadmap](todo-list.md).
 
 ## Governing Decisions

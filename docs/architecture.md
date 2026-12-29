@@ -275,7 +275,7 @@ See [Execution Metadata](execution-metadata.md).
 ## Additional Planned Capabilities
 
 - Managed temporary view cleanup is implemented through an explicit
-  consuming scope; local Spark and Databricks verification are pending.
+  consuming scope, verified in local Spark and Databricks on 29-Dec-2026.
   Full shared-session concurrency isolation is not provided.
 - Expanded destination schema protection policies: TBD. Initial Delta
   schema protection is implemented through native enforcement.

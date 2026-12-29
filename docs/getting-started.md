@@ -441,7 +441,8 @@ Managed view scopes reject collisions and clean up their owned views.
 Unscoped calls retain caller-managed registration and cleanup. Managed
 scopes do not isolate concurrent work in the same Spark session.
 Do not evaluate DataFrames that still depend on a dropped view.
-Local Spark and Databricks verification of the managed scope is pending. Expanded data quality,
+Managed scope verification passed in local Spark and Databricks.
+Expanded data quality,
 reconciliation, cross-environment access and expanded schema policies
 are not part of the initial core.
 

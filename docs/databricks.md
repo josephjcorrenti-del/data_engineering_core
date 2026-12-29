@@ -126,7 +126,7 @@ not universal Spark guarantees.
 | Native write parameters | Spark Connect rejected mode="errorifexists" with UNSUPPORTED_OPERATION. Mode="error" succeeded; the resulting table had five records and partitionColumns=["breed"]. |
 | Delta userMetadata | A newly created table's initial CREATE TABLE AS SELECT showed null userMetadata both through core and the native Spark control write. Do not assume all Delta commits preserve the writer option. |
 | Audited Delta writes | The earlier Bronze/Silver integration obtained submitted and committed counts of five for both writes. Missing commit metadata must be treated as unavailable rather than zero. |
-| Temporary view lifecycle | The prior unscoped implementation left views in the supplied session. In Spark Connect, dropping a referenced view can invalidate DataFrames even after a prior action. Managed scope verification is pending. |
+| Temporary view lifecycle | The prior unscoped implementation left views in the supplied session. In Spark Connect, dropping a referenced view can invalidate DataFrames even after a prior action. Managed scope behavior was verified on 29-Dec-2026. |
 
 Do not replace unsupported native parameters silently. Check the native
 exception and use a platform-supported spelling or option. When testing

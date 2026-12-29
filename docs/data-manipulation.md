@@ -123,7 +123,9 @@ SQL manipulation, audit persistence and failure association on
 
 ## Remaining Integration
 
-- Verify managed temporary view scope behavior in local Spark and Databricks.
+Managed temporary view scope behavior was verified in local Spark
+and Databricks on 29-Dec-2026.
+
 - Outstanding sequential and expanded integration checks in the
   development roadmap.
 

@@ -87,9 +87,8 @@ The framework remains under active development.
 
 Planned capabilities include:
 
-- Databricks and local Spark verification of managed temporary view scopes.
 - Expanded data quality, processing and audit capabilities.
-- Outstanding integration, cross-platform and onboarding requirements.
+- Outstanding integration and onboarding requirements.
 
 Outstanding architectural capabilities are identified
 as TBD in the architecture documentation.

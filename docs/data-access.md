@@ -92,8 +92,9 @@ in Databricks on 28-Dec-2026.
 
 ## Remaining Integration
 
-- Verify managed temporary view scope behavior in local Spark and
-  Databricks.
+Managed temporary view scope behavior was verified in local Spark
+and Databricks on 29-Dec-2026.
+
 Independent CSV parameter/option and catalog read verification passed
 in Databricks on 28-Dec-2026. See [Databricks Usage](databricks.md).
 Broader native parameter coverage remains incremental.
