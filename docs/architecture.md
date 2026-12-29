@@ -151,7 +151,7 @@ can be recorded before a logical pipeline or operation is available.
 If execution initialization itself fails, core attempts to resolve the
 validated environment error location and persists an independent incident
 with unavailable execution metadata set to null. Databricks verification
-of this initialization failure path remains outstanding.
+of this initialization failure path passed on 29-Dec-2026.
 
 Secondary reporting failures do not replace original
 processing exceptions.

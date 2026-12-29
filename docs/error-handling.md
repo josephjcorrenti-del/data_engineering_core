@@ -201,7 +201,7 @@ Additional verification on 28-Dec-2026 (core commit 180f116) confirmed:
 
 Initialization failure reporting was verified through 11 focused
 automated tests, including normal execution and preparation regression
-checks. Databricks verification remains outstanding.
+checks. Databricks verification passed on 29-Dec-2026.
 
 Schema inference can place empty objects such as details in rescued
 data. Operational reporting should define appropriate schemas rather
