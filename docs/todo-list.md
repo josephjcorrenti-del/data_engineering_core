@@ -32,8 +32,8 @@
   - Matrix defined in .github/workflows/ci.yml; OS verification below.
   - [x] Standardize source encoding and line endings.
   - [x] Verify Linux compatibility.
-  - [ ] Verify Windows compatibility.
-  - [ ] Verify macOS compatibility.
+  - [x] Verify Windows compatibility.
+  - [x] Verify macOS compatibility.
 - [x] Establish standard source file header templates.
 - [x] Apply commenting standards to existing source files.
 - [x] Document cross-platform development setup.

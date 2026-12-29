@@ -83,8 +83,8 @@ The repository workflow .github/workflows/ci.yml defines an OS matrix
 for ubuntu-latest, windows-latest and macos-latest using Python 3.12.
 It installs the dev extra, checks dependencies and runs pytest. The
 optional Spark integration suite is skipped when PySpark is absent.
-A configured matrix is not evidence of a green run on every operating
-system; Windows and macOS verification remain open in the roadmap.
+On 29-Dec-2026, GitHub Actions run 52540101566 for core commit fabda9c
+successfully verified Linux, Windows and macOS compatibility.
 
 Use UTF-8 and LF source files. Follow [Source Templates](source-templates.md)
 and review [Architectural Decisions](decisions.md) before making changes.
