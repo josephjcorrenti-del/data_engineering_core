@@ -50,6 +50,7 @@ def steps(
     audit_records: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Execute configured SQL steps in order."""
+    view.validate_session(spark)
     results = dict(datasets or {})
 
     for index, definition in enumerate(

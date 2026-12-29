@@ -35,7 +35,7 @@ Data engineers consuming core should begin with the
 - File and catalog table access.
 - SQL manipulation.
 - Data persistence.
-- Pipeline coordination.
+- Pipeline coordination and explicit managed temporary view scopes.
 - Batch, execution and operation identification, optional correlation
   identifiers and execution lifecycle tracking.
 - Structured Python application logging.
@@ -87,7 +87,7 @@ The framework remains under active development.
 
 Planned capabilities include:
 
-- Temporary dataset lifecycle management.
+- Databricks and local Spark verification of managed temporary view scopes.
 - Expanded data quality, processing and audit capabilities.
 - Outstanding integration, cross-platform and onboarding requirements.
 

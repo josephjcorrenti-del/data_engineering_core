@@ -16,7 +16,9 @@ platform or a data warehouse model.
   processing functions or wish to build your own orchestration.
 - Use pipeline.prepare to inspect effective configuration before running.
   Use pipeline.run for complete execution, auditing, metadata and failure
-  reporting. Direct functions retain native Spark exceptions and do not
+  reporting. For new pipelines, use view.scope(spark) to manage
+  temporary views through processing and consumption. Direct functions
+  retain native Spark exceptions and do not
   establish a complete pipeline execution lifecycle.
 
 ## Configuration

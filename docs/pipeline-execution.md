@@ -109,13 +109,58 @@ The original dataset dictionary is not modified.
 
 ## Temporary Dataset Lifecycle
 
-The pipeline currently uses the supplied Spark session.
+Pipeline execution uses the supplied Spark session. A returned
+DataFrame may still need temporary views for lazy evaluation, even
+after a successful action in Spark Connect.
 
-Temporary views are not automatically removed.
+For new pipelines, explicitly manage the complete lifetime of views:
 
-Execution-scoped isolation and cleanup remain outstanding. An earlier
-Spark Connect action does not guarantee that a dependent DataFrame can
-still be evaluated after dropping a view. See [Databricks Usage](databricks.md).
+```python
+from data_engineering_core import pipeline, view
+
+with view.scope(spark):
+    result = pipeline.run(
+        spark=spark,
+        project_root=project_root,
+        project_config="config/project.json",
+        environment_name="dev",
+        pipeline_config="example.json",
+    )
+    # Complete dependent DataFrame actions before the scope exits.
+    result["datasets"]["standardized"].show()
+
+# Metadata, audit records and independently persisted tables remain usable.
+print(result["metadata"]["status"])
+```
+
+- The scope uses native createTempView, not createOrReplaceTempView,
+  to reject existing names without replacing them. Cleanup drops only
+  successfully registered names, in reverse order.
+- A managed scope covers core's configured reads, named SQL results,
+  caller-provided views registered for manipulation and independent
+  view.register calls. It does not track raw Spark or SQL-created views.
+- Unscoped calls retain existing caller-managed registration. Do not
+  expect automatic cleanup when pipeline.run returns.
+- Use a separate scope for a subsequent pipeline that reuses names.
+  Related pipelines can use the same batch ID across scopes. Avoid
+  nested scopes or overlapping work in the same shared session.
+- Do not replace, drop or reuse owned view names during the scope.
+  A cleanup attempt does not remove physical tables or persisted
+  output files. If registration or cleanup fails due to lost
+  connectivity, the caller may need to inspect the session for orphaned
+  views. The scope never enumerates and deletes arbitrary views.
+- On processing failure, cleanup is attempted without replacing the
+  original exception. On otherwise normal exit, the first native
+  cleanup exception propagates after other owned views are attempted.
+  Cleanup is separate from pipeline execution metadata and may occur
+  after the pipeline logging session closes. A cleanup failure is
+  logged through the current Python logging configuration; it does not
+  rewrite an already completed pipeline record.
+
+Consume all dependent DataFrames inside the scope; a count/show action
+does not make later lazy actions safe after exit. Read persisted
+destinations afresh if results are needed later. See
+[Databricks Usage](databricks.md) for native verification.
 
 ## Integration Status
 
@@ -132,7 +177,7 @@ execution, audit, error and log records.
 
 ## Remaining Integration
 
-- Temporary dataset lifecycle management.
+- Local Spark and Databricks verification of managed temporary view scopes.
 - Outstanding integration scenarios and cross-platform verification
   identified in the [Development Roadmap](todo-list.md).
 

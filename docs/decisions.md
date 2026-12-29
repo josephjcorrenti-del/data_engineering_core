@@ -814,8 +814,28 @@ tests and Databricks integration.
 
 ## 023 - Dataset Lifecycle and Persistence
 
-- Logical intermediate datasets shall be execution-scoped
-  by default.
+- New consuming pipelines shall use an explicit managed temporary
+  view scope covering processing and any subsequent consumption of
+  dependent lazy DataFrames.
+- Managed scopes shall use the supplied Spark session. They shall
+  create local temporary views without replacing existing views,
+  track only successful registrations and drop only those tracked
+  views in reverse registration order when leaving the scope.
+- Existing unscoped calls shall retain caller-managed Spark
+  createOrReplaceTempView behavior for compatibility. The core shall
+  not automatically drop views on return from pipeline.run because
+  dependent DataFrames may still require their names.
+- The managed scope shall neither force materialization or caching
+  nor persist intermediate data implicitly. Callers shall not
+  modify or replace owned view names while a managed scope is active.
+  Concurrent use of a shared Spark session is not isolated by the scope.
+- Cleanup shall be attempted on normal and exceptional exit. A cleanup
+  failure shall propagate after otherwise successful scope processing;
+  on processing failure, cleanup errors shall not replace the original
+  exception. Cleanup is outside the individual pipeline execution
+  metadata lifecycle and shall not retroactively change its status.
+- Nested managed scopes in the same execution context are not supported.
+  Use sequential scopes when reusing the same logical view names.
 - Intermediate dataset persistence shall require explicit
   configuration or a demonstrated processing requirement.
 - Named intermediate datasets shall remain available to

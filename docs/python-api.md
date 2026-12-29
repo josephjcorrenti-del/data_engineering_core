@@ -348,18 +348,36 @@ Execute configured SQL steps in order.
 See [Temporary views](data-manipulation.md).
 
 dataframe is a Spark DataFrame and name is a logical temporary view name.
-register calls createOrReplaceTempView and returns None. An existing
-view of that name can be replaced. Native Spark errors propagate.
-No automatic isolation or cleanup is implemented.
+register returns None and uses createTempView inside a managed scope;
+outside it calls createOrReplaceTempView for compatibility. Native
+Spark errors propagate. scope is a context manager accepting the
+Spark session and yielding None. Owned views are removed on exit;
+dependent DataFrame actions must run before exit. A collision raises
+native Spark errors without replacing an existing name. Nested scope
+attempts raise RuntimeError; validate_session raises ValueError for a
+session that is not the active scope's supplied session. The configured
+read, manipulation and pipeline execution functions validate the session.
+Cleanup propagates the first error on normal exit and preserves an
+earlier processing exception. See [Pipeline Execution](pipeline-execution.md).
 
 ```python
 from data_engineering_core import view
 ```
 
 ```text
+view.scope(spark: Any) -> Iterator[None]
+```
+Manage temporary view ownership through caller consumption and cleanup.
+
+```text
+view.validate_session(spark: Any) -> None
+```
+Require the supplied session to match the active scope, if any.
+
+```text
 view.register(dataframe: Any, name: str) -> None
 ```
-Register a DataFrame as a named temporary Spark view.
+Register a named view using the active lifecycle policy.
 
 ## Data persistence: write
 

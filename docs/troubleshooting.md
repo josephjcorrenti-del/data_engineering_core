@@ -40,11 +40,16 @@ Inspect the original exception for platform-specific
 failure information.
 ### Temporary view conflicts or missing views
 
-Core currently uses createOrReplaceTempView in the supplied Spark
-session. Use distinct logical names or separate compatible execution
-sessions. Do not drop a view while a returned lazy DataFrame still
-depends on it. Spark Connect can resolve the view again on a later
-action. Execution-scoped automatic cleanup is outstanding.
+With view.scope(spark), core uses createTempView and rejects existing
+names. Do not delete or overwrite another caller's view to avoid a
+collision; use an unused compatible execution session or distinct
+logical names. Without a scope, core retains createOrReplaceTempView
+behavior and the caller owns cleanup. Spark Connect can resolve views
+again on later actions. Complete dependent DataFrame actions within
+the scope, or read a persisted destination again. If cleanup fails,
+inspect the original exception and the session's owned view names;
+do not indiscriminately drop all views. See
+[Pipeline Execution](pipeline-execution.md).
 
 ### Audit metric unavailable or incorrect
 

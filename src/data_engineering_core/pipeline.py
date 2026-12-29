@@ -85,6 +85,7 @@ def execute(
     audit_records: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Execute configured processing stages in order."""
+    view.validate_session(spark)
     results = dict(datasets or {})
     processing = config["pipeline"]
 

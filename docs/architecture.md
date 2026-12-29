@@ -60,7 +60,7 @@ platform-specific integration.
 | error_reporting | Structured error record creation and persistence |
 | provenance | Source identification, checksums and provenance persistence |
 | read | Data access |
-| view | Temporary view registration |
+| view | Temporary view registration and explicit managed cleanup |
 | manipulate | SQL execution and transformation |
 | write | Data persistence |
 | pipeline | Configuration preparation and processing coordination |
@@ -274,7 +274,9 @@ See [Execution Metadata](execution-metadata.md).
 
 ## Additional Planned Capabilities
 
-- Temporary dataset isolation and cleanup: TBD.
+- Managed temporary view cleanup is implemented through an explicit
+  consuming scope; local Spark and Databricks verification are pending.
+  Full shared-session concurrency isolation is not provided.
 - Expanded destination schema protection policies: TBD. Initial Delta
   schema protection is implemented through native enforcement.
 - Explicit cross-environment access: TBD.

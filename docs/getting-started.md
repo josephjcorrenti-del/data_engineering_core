@@ -237,20 +237,32 @@ print(json.dumps(config, indent=4))
 Run the complete pipeline:
 
 ```python
-result = pipeline.run(
-    spark=spark,
-    project_root=project_root,
-    project_config="config/project.json",
-    environment_name="dev",
-    pipeline_config="example.json",
-    correlation_id="example_verification",
-    audit_override={"enabled": True, "persistent": True},
-)
+from data_engineering_core import view
+
+with view.scope(spark):
+    result = pipeline.run(
+        spark=spark,
+        project_root=project_root,
+        project_config="config/project.json",
+        environment_name="dev",
+        pipeline_config="example.json",
+        correlation_id="example_verification",
+        audit_override={"enabled": True, "persistent": True},
+    )
+    assert result["datasets"]["standardized"].count() == 3
 ```
 
 The result contains execution metadata, named DataFrames and audit
 records. The execution-level override enables persisted audits for
 this run without changing the JSON configuration.
+
+The scope cleans up its owned temporary views. Use the example in an
+unused development Spark session: existing views named measurements
+or standardized cause a collision rather than being overwritten.
+Complete actions on dependent DataFrames before leaving the context.
+The metadata, audit records and persisted Silver table remain
+available; printing dataset dictionary keys does not evaluate its
+DataFrames.
 
 ```python
 print(json.dumps(result["metadata"], indent=4))
@@ -425,9 +437,11 @@ See:
 
 ## 13. Current limitations
 
-Temporary views are registered in the supplied session and are not
-automatically removed or isolated. Do not drop a temporary view while a
-returned lazy DataFrame still depends on it. Expanded data quality,
+Managed view scopes reject collisions and clean up their owned views.
+Unscoped calls retain caller-managed registration and cleanup. Managed
+scopes do not isolate concurrent work in the same Spark session.
+Do not evaluate DataFrames that still depend on a dropped view.
+Local Spark and Databricks verification of the managed scope is pending. Expanded data quality,
 reconciliation, cross-environment access and expanded schema policies
 are not part of the initial core.
 

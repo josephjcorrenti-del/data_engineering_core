@@ -92,7 +92,8 @@ in Databricks on 28-Dec-2026.
 
 ## Remaining Integration
 
-- Execution-scoped temporary view lifecycle.
+- Verify managed temporary view scope behavior in local Spark and
+  Databricks.
 Independent CSV parameter/option and catalog read verification passed
 in Databricks on 28-Dec-2026. See [Databricks Usage](databricks.md).
 Broader native parameter coverage remains incremental.
@@ -117,5 +118,8 @@ This interface is shared with SQL manipulation.
 Direct reader functions return DataFrames without
 automatically registering temporary views.
 
-Temporary view lifecycle management is coordinated
-through pipeline execution.
+Use `with view.scope(spark):` around configured processing and any
+subsequent DataFrame actions to manage view cleanup. Direct readers
+return DataFrames without registering views. Configured read inputs
+register names through the current scope; unscoped registration remains
+caller-managed. See [Pipeline Execution](pipeline-execution.md).

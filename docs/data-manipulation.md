@@ -41,8 +41,9 @@ result.show()
 ```
 
 sql_file(spark, path) reads the SQL text and passes it to Spark.
-An independently registered view can replace a session view of the same
-name; do not drop it before all dependent lazy DataFrames are consumed.
+An unscoped registration can replace a session view of the same name.
+Inside a managed scope, registration rejects existing names instead.
+Do not drop any view before all dependent lazy DataFrames are consumed.
 Direct calls do not automatically audit. See [Python API Reference](python-api.md).
 
 ## Named Datasets
@@ -89,8 +90,25 @@ execution planning and lazy evaluation.
 
 Temporary views belong to the Spark session.
 
-Execution-scoped view management and cleanup will be
-addressed through pipeline execution.
+For managed temporary view cleanup, enclose both processing and
+dependent DataFrame actions in view.scope(spark). SQL statements remain
+native; the scope tracks only views registered through view.register
+(including core's configured stages). Views created by arbitrary native
+SQL or direct Spark calls are not tracked. The caller owns those.
+
+```python
+from data_engineering_core import manipulate, view
+
+with view.scope(spark):
+    view.register(spark.range(5), "scope_example_measurements")
+    result = manipulate.sql(
+        spark, "SELECT COUNT(*) AS n FROM scope_example_measurements"
+    )
+    result.show()
+```
+
+This example requires the logical name to be unused in the session.
+See [Pipeline Execution](pipeline-execution.md).
 
 Caller-supplied DataFrames must be registered as views
 before SQL statements can reference them.
@@ -105,7 +123,7 @@ SQL manipulation, audit persistence and failure association on
 
 ## Remaining Integration
 
-- Temporary view lifecycle management.
+- Verify managed temporary view scope behavior in local Spark and Databricks.
 - Outstanding sequential and expanded integration checks in the
   development roadmap.
 

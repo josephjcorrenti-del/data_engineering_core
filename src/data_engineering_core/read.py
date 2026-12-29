@@ -92,6 +92,7 @@ def inputs(
     audit_records: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Read configured inputs and register named temporary views."""
+    view.validate_session(spark)
     environment = configuration["environment"]
     datasets = {}
 

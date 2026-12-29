@@ -188,7 +188,11 @@
 - [x] Verify preparation failure execution metadata.
 - [x] Verify SQL joins between execution operations and audit records.
 - [x] Establish failure propagation.
-- [ ] Establish temporary dataset lifecycle.
+- [ ] Establish and verify temporary dataset lifecycle.
+  - [x] Implement explicit managed view scope and collision protection.
+  - [x] Verify managed view lifecycle through isolated unit tests (14 passed).
+  - [x] Verify successful and failed scoped pipeline execution in local Spark.
+  - [ ] Verify scope behavior and dependent DataFrame usage in Databricks.
 - [x] Verify JSON-driven pipeline execution.
 - [x] Verify pipeline execution through automated tests.
 
