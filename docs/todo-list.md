@@ -232,11 +232,11 @@
 
 ### Developer Onboarding
 
-- [ ] Reconcile outstanding architectural decisions and implementation gaps.
+- [x] Reconcile outstanding architectural decisions and implementation gaps.
   - [x] Review Phase 1 decisions, implementation and remaining roadmap.
   - [x] Enforce configured local path boundaries under Decision 014 and
     verify with focused automated tests (15 passed on Linux).
-  - [ ] Verify full regression tests and Databricks configuration path
+  - [x] Verify full regression tests and Databricks configuration path
     containment on the updated revision.
 - [x] Review user documentation against implemented functionality.
 - [x] Document contributor setup, testing, packaging and distribution.

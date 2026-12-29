@@ -302,8 +302,8 @@ and the Phase 1 roadmap, not against every planned future capability.
 - Decision 014: explicit environment selection and configuration
   precedence are verified. Review identified missing local path
   containment during pipeline preparation. The gap has been
-  corrected and verified in focused local tests; full regression
-  and Databricks verification are outstanding.
+  corrected and verified on 29-Dec-2026 through 647 unit tests,
+  20 local Spark integration tests and Databricks verification.
 - Decision 020: generic data quality rule execution and reporting
   remain Phase 2 requirements. Project-defined data quality,
   retention, operational reporting and domain architecture belong
