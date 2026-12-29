@@ -123,6 +123,9 @@ def error_path(
     ).astimezone(UTC).strftime("%Y%m%d")
 
     execution_id = record["execution"]["execution_id"]
+    # An initialization failure has no established execution identifier.
+    if execution_id is None:
+        execution_id = "uninitialized"
     error_id = record["error_id"]
 
     return (

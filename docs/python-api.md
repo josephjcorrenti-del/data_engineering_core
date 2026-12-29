@@ -755,7 +755,10 @@ returns the record. failed_operation examines the exception traceback.
 error_path resolves a path; persist creates the file and returns Path,
 failing on existing files or serialization/storage errors. report_failure
 is the pipeline's best-effort reporting helper, suppressing secondary
-reporting exceptions. Explicit messages/details must not disclose secrets.
+reporting exceptions. Initialization failure incidents created by the
+pipeline have a null execution_id and use uninitialized_<error_id>.json;
+normal records retain the existing execution-prefixed filename.
+Explicit messages/details must not disclose secrets.
 
 ```python
 from data_engineering_core import error_reporting

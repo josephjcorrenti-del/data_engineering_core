@@ -122,6 +122,12 @@ Preparation failures are represented as failed executions even when
 no processing operations have been resolved. Persistence requires a
 resolved operational storage location.
 
+If execution.start fails, no completed execution metadata exists.
+Best-effort error reporting may persist an independent incident with
+null execution_id and operation_id, rather than creating a fabricated
+execution record. Caller-supplied batch and correlation identifiers
+remain available. See [Error Handling](error-handling.md).
+
 ## Operational Integration
 
 Execution metadata is JSON-serializable and available to the

@@ -26,8 +26,19 @@ storage configuration has already been resolved. Such failures may have
 no resolved pipeline name or operation ID. Earlier successful operation
 audit records are not discarded after a subsequent processing failure.
 
+If execution.start itself fails, the pipeline attempts to resolve and
+validate the project and selected environment without loading the
+pipeline configuration or starting processing. It reports the
+initialization failure as an independent structured incident when
+error storage is configured and can be resolved. The error record
+retains caller-supplied batch, correlation and Git commit identifiers
+and any validated project identity, with null values for unavailable
+execution metadata. No execution or operation ID is fabricated and
+no separate execution metadata file is created. Fallback application
+logging is attempted without execution-specific persistent logging.
+
 Secondary error reporting failures do not replace the original
-processing exception.
+processing or initialization exception.
 
 ## Configuration
 
@@ -58,7 +69,7 @@ can still be created and returned to independent callers.
 | classification | Error classification |
 | operation | Applicable instrumented function or reported operation name |
 | message | Safe diagnostic message |
-| execution | Execution metadata snapshot, including applicable batch, execution, correlation and failed runtime operation identifiers |
+| execution | Applicable execution metadata snapshot, including batch, execution, correlation and runtime operation identifiers; unavailable fields are null for initialization failures |
 | exception | Native exception type and stack frames |
 | details | Additional project-supplied information |
 
@@ -73,6 +84,18 @@ Error records use the following naming convention:
 
     <storage_root>/<operations.errors>/<YYYYMMDD>/
         <execution_id>_<error_id>.json
+
+An initialization failure without an execution ID uses the same
+directory with the filename:
+
+    uninitialized_<error_id>.json
+
+The schema version remains 1. For these incidents, execution_id,
+operation_id, pipeline, start_time, end_time and core_version are
+null; batch_id and correlation_id are retained when supplied by the
+caller. The incident timestamp and error_id identify the failure.
+Reports should retain such incidents even though they cannot be
+joined to an execution record.
 
 Each incident is stored separately. Existing incident files are
 not overwritten.
@@ -134,11 +157,11 @@ ORDER BY timestamp DESC;
 ## Limitations
 
 - Failure persistence requires the applicable operational storage
-  location to be resolvable. Failures before even execution metadata
-  initialization are outside the current pipeline failure-persistence
-  path (execution.start precedes the processing try block). This is
-  separate from failures during configuration preparation, which were
-  verified when storage could be resolved.
+  location to be resolvable. Invalid or missing project/environment
+  configuration or inaccessible storage can prevent persistence.
+- The early failure path covers exceptions from execution.start
+  inside pipeline.run, not package import failures or failures before
+  pipeline.run enters its logging session.
 - Operation identification from native tracebacks is best effort.
 - Independent error reporting callers must supply applicable
   execution metadata.
@@ -175,6 +198,10 @@ Additional verification on 28-Dec-2026 (core commit 180f116) confirmed:
   unexecuted write; the read audit survived the failure.
 - The persisted execution, error, audit and log records were accessible
   independently through SQL.
+
+Initialization failure reporting was verified through 11 focused
+automated tests, including normal execution and preparation regression
+checks. Databricks verification remains outstanding.
 
 Schema inference can place empty objects such as details in rescued
 data. Operational reporting should define appropriate schemas rather

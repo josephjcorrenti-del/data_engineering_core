@@ -67,6 +67,10 @@ persistence depend on the respective configured storage locations.
 Provenance persistence must be explicitly requested. For a failed
 pipeline, the original exception propagates instead of a result
 dictionary; inspect records that were persisted before failure.
+If execution.start fails, look for uninitialized_*.json files in the
+configured error directory. These are standalone error incidents with
+null execution IDs, not failed execution metadata files. No persistent
+record is guaranteed if validated environment storage cannot be resolved.
 
 ### Native writer mode or option rejected
 

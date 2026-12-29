@@ -91,6 +91,13 @@ and failed execution and error records can be persisted when the
 required storage configuration has been resolved. Project or
 pipeline identity may be unavailable.
 
+If execution.start fails before returning metadata, pipeline.run
+attempts to resolve validated project/environment storage independently
+of pipeline preparation and persists a structured error incident if
+possible. No processing or execution metadata persistence is attempted;
+unavailable execution identifiers remain null. See
+[Error Handling](error-handling.md).
+
 Secondary failure-reporting errors do not replace the original
 processing exception. See [Execution Metadata](execution-metadata.md)
 and [Error Handling](error-handling.md).

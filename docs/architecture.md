@@ -148,6 +148,10 @@ execution metadata and native exception stack frames.
 Pipeline failures generate structured error records when error storage
 is configured and can be resolved. Configuration preparation failures
 can be recorded before a logical pipeline or operation is available.
+If execution initialization itself fails, core attempts to resolve the
+validated environment error location and persists an independent incident
+with unavailable execution metadata set to null. Databricks verification
+of this initialization failure path remains outstanding.
 
 Secondary reporting failures do not replace original
 processing exceptions.

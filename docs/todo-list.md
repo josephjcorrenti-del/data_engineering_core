@@ -98,6 +98,10 @@
 - [x] Verify error handling through automated tests.
 - [ ] Support structured error persistence for failures before
   execution metadata initialization, where storage can be resolved.
+  - [x] Implement independent initialization failure incident reporting.
+  - [x] Verify initialization failure reporting and regression behavior
+    through focused local automated tests (11 passed).
+  - [ ] Verify initialization failure incident persistence in Databricks.
 - [x] Track successful, failed and unexecuted processing operations.
 
 ### Operational Auditing

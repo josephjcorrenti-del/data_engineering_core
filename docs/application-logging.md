@@ -48,6 +48,10 @@ and metadata are available.
 Records are then emitted using the resolved configuration. If preparation
 fails before logging settings are resolved, fallback logging is attempted;
 persistent application logs are not guaranteed in that case.
+If execution metadata initialization itself fails, fallback logging
+uses known caller identifiers and validated project identity where
+available. It does not attempt execution-specific persistent logging
+without an execution ID. Structured error persistence is independent.
 
 The logging session releases its owned handlers when processing
 completes or fails.

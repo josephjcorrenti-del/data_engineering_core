@@ -725,6 +725,16 @@ tests, local Spark integration tests and Databricks integration.
 - Configuration preparation failures shall be represented as
   failed executions when operational storage can be resolved.
 - Pipeline identity may be unavailable during preparation failures.
+- Failures in execution metadata initialization shall produce an
+  independent structured error incident when the explicitly selected
+  environment's validated error storage can be resolved.
+- The incident shall preserve known caller-supplied identifiers and
+  resolved project identity. Unavailable identifiers and execution
+  metadata shall remain null; no execution record shall be fabricated.
+- Initialization failure incidents shall use the existing error schema
+  and the filename uninitialized_<error_id>.json.
+- Failure to resolve storage, configure fallback logging or persist an
+  initialization incident shall not replace the original exception.
 - Completed operation audit records shall remain available after
   subsequent processing failures.
 - Successful independent writes shall be preserved when

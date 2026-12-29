@@ -28,6 +28,35 @@ from data_engineering_core import (
 )
 
 
+def _load_project_environment(
+    root: Path,
+    project_config: str | Path,
+    environment_name: str,
+    resolved: dict[str, Any] | None = None,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Load project and environment without requiring a pipeline."""
+    project = configuration.load(root / project_config)
+    configuration.validate_project(project)
+
+    if resolved is not None:
+        resolved["project"] = project
+
+    directories = project["directories"]
+
+    environment_path = environment.resolve_environment_config(
+        environment_name,
+        root / directories["environments"],
+    )
+
+    environment_config = configuration.load(environment_path)
+
+    if resolved is not None:
+        configuration.validate_environment(environment_config)
+        resolved["environment"] = environment_config
+
+    return project, environment_config
+
+
 @instrument(parameters=('environment_name',))
 def prepare(
     project_root: str | Path,
@@ -41,26 +70,11 @@ def prepare(
 ) -> dict[str, Any]:
     """Load, resolve and validate pipeline configuration."""
     root = Path(project_root)
-
-    project = configuration.load(root / project_config)
-    configuration.validate_project(project)
-
-    if _resolved is not None:
-        _resolved["project"] = project
-
-    directories = project["directories"]
-
-    environment_path = environment.resolve_environment_config(
-        environment_name,
-        root / directories["environments"],
+    project, environment_config = _load_project_environment(
+        root, project_config, environment_name, _resolved
     )
 
-    environment_config = configuration.load(environment_path)
-
-    if _resolved is not None:
-        configuration.validate_environment(environment_config)
-        _resolved["environment"] = environment_config
-
+    directories = project["directories"]
     processing_config = configuration.load(
         root / directories["pipelines"] / pipeline_config
     )
@@ -156,6 +170,58 @@ def run(
 
 
 @instrument()
+def _report_initialization_failure(
+    project_root: str | Path,
+    project_config: str | Path,
+    environment_name: str,
+    error: BaseException,
+    *,
+    batch_id: str | None,
+    correlation_id: str | None,
+    project_git_commit: str | None,
+    core_git_commit: str | None,
+) -> None:
+    """Report a failure when execution.start has not returned metadata."""
+    resolved = {}
+
+    try:
+        _load_project_environment(
+            Path(project_root), project_config, environment_name, resolved
+        )
+    except Exception:
+        # Only validated configuration may be used for persistence.
+        # Configuration functions report their own failures through logging.
+        pass
+
+    metadata = {
+        "project": resolved.get("project", {}).get("name"),
+        "pipeline": None,
+        "environment": environment_name,
+        "execution_id": None,
+        "batch_id": batch_id,
+        "correlation_id": correlation_id,
+        "operation_id": None,
+        "start_time": None,
+        "end_time": None,
+        "status": "failed",
+        "core_version": None,
+        "project_git_commit": project_git_commit,
+        "core_git_commit": core_git_commit,
+    }
+
+    # Replay buffered logs with known identifiers, without attempting
+    # execution-specific log storage for an execution without an ID.
+    try:
+        application_logging.configure({}, metadata)
+    except Exception:
+        pass
+
+    operations = resolved.get("environment", {}).get("operations", {})
+    if operations.get("errors"):
+        error_reporting.report_failure(resolved, metadata, error)
+
+
+@instrument()
 def _run(
     spark: Any,
     project_root: str | Path,
@@ -173,14 +239,31 @@ def _run(
     """Execute the complete pipeline within its logging session."""
     resolved = {}
 
-    metadata = execution.start(
-        resolved,
-        environment_name,
-        batch_id=batch_id,
-        correlation_id=correlation_id,
-        project_git_commit=project_git_commit,
-        core_git_commit=core_git_commit,
-    )
+    try:
+        metadata = execution.start(
+            resolved,
+            environment_name,
+            batch_id=batch_id,
+            correlation_id=correlation_id,
+            project_git_commit=project_git_commit,
+            core_git_commit=core_git_commit,
+        )
+    except Exception as error:
+        try:
+            _report_initialization_failure(
+                project_root,
+                project_config,
+                environment_name,
+                error,
+                batch_id=batch_id,
+                correlation_id=correlation_id,
+                project_git_commit=project_git_commit,
+                core_git_commit=core_git_commit,
+            )
+        except Exception:
+            # The original initialization exception remains authoritative.
+            pass
+        raise
 
     config = resolved
     audit_records = []
