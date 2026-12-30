@@ -318,9 +318,10 @@ write-mode and performance checks, no-op Observation behavior and CSV
 destination verification. The backlog retains additional platform,
 native Spark and persisted-data-modification requirements.
 
-The independent tutorial passed on 29-Dec-2026. The final Phase 1
-integration requirement is the initial real Bronze ingestion in
-pigeon_research.
+The independent tutorial passed on 29-Dec-2026. Core Phase 1
+implementation and verification are complete. Real-source Bronze
+ingestion acceptance remains a consuming-project responsibility
+and is tracked under pigeon_research Phase 1.
 
 ## Additional Planned Capabilities
 

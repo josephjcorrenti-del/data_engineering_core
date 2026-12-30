@@ -70,7 +70,9 @@ Data engineers consuming core should begin with the
 
 ## Development Status
 
-Available for initial developer use.
+Phase 1 minimum viable core implementation and verification are
+complete. Real-source Bronze ingestion remains tracked in the
+consuming research project.
 
 Configuration-driven data access, SQL manipulation, Delta persistence
 and operational record correlation have been demonstrated in Databricks

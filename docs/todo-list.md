@@ -213,7 +213,10 @@
 - [x] Verify source provenance functionality.
 - [x] Package core for consumption by a domain project.
 - [x] Verify consumption by pigeon_research.
-- [ ] Verify initial Bronze ingestion in pigeon_research.
+- [x] Verify Bronze ingestion using pigeon_research integration fixtures.
+- [x] Transfer real-source Bronze ingestion acceptance to
+  pigeon_research Phase 1. Real-source verification remains pending
+  in the consuming project's roadmap.
 
 ### User Documentation
 
