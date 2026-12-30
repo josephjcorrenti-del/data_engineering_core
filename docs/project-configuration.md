@@ -76,6 +76,10 @@ not mandatory core defaults.
 | sql | SQL source directory | When SQL manipulation is used |
 
 - Directory locations are relative to the project root.
+- Preparation rejects project configuration or configured directories
+  resolving outside the project root, including through symbolic links.
+  Pipeline configuration must remain inside the selected pipeline
+  directory; configured SQL files must remain inside the project root.
 - The project defines its directory organization.
 - The core shall not impose a medallion directory structure.
 - Directory organization remains independent of physical
@@ -110,8 +114,9 @@ Examples:
   defaults.
 - Unconfigured native parameters retain Spark behavior.
 
-See pipeline-configuration.md for the shared processing
-configuration contract.
+See [Configuration Reference](configuration-reference.md) and
+[Pipeline Configuration](pipeline-configuration.md) for the shared
+processing configuration contract.
 
 ## Logging Configuration
 
@@ -120,13 +125,15 @@ configuration contract.
 | level | INFO |
 | console | true |
 | persistent | false |
+| capture_parameters | false |
 | levels | No namespace overrides |
 
 - Project logging configuration establishes shared
   logging behavior.
 - Namespace-specific levels may override the general
   logging level.
-- Logger level inheritance uses native Python logging.
+- Namespace-specific filtering within a pipeline logging session is
+  handled by the execution logging router.
 - Structured JSON remains the standard logging format.
 - Physical log storage locations are supplied through
   environment configuration.

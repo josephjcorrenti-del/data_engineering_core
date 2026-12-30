@@ -145,8 +145,10 @@ def create_record(
                 "project",
                 "environment",
                 "pipeline",
-                "execution_id",
+                "batch_id",
                 "correlation_id",
+                "execution_id",
+                "operation_id",
             )
         },
     }

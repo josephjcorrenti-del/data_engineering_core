@@ -41,10 +41,17 @@ The most specific configured namespace takes precedence.
 ## Pipeline Execution
 
 The pipeline initializes its logging session before preparing
-configuration. Preparation records are buffered until effective
-logging settings and execution metadata are available.
+configuration. Execution metadata is initialized before preparation.
+Preparation records are buffered until effective logging settings
+and metadata are available.
 
-Records are then emitted using the resolved configuration.
+Records are then emitted using the resolved configuration. If preparation
+fails before logging settings are resolved, fallback logging is attempted;
+persistent application logs are not guaranteed in that case.
+If execution metadata initialization itself fails, fallback logging
+uses known caller identifiers and validated project identity where
+available. It does not attempt execution-specific persistent logging
+without an execution ID. Structured error persistence is independent.
 
 The logging session releases its owned handlers when processing
 completes or fails.
@@ -69,6 +76,11 @@ config = {
 with application_logging.session(config):
     dataframe = read.csv(spark, "measurements.csv")
 ```
+
+An explicit session may accept existing execution metadata to correlate
+logs. When omitted, a session generates logging context identifiers;
+this is not a complete tracked pipeline execution. See
+[Python API Reference](python-api.md).
 
 Without an explicit logging session, instrumented core functions use
 the consuming application's existing Python logging configuration.
@@ -123,15 +135,20 @@ Records may contain:
 - Logger name.
 - Message.
 - Project, pipeline and environment.
-- Execution and correlation identifiers.
-- Operation name.
+- Batch, execution, correlation and operation identifiers.
+- Instrumented function name (operation).
 - Operation status.
 - Duration in milliseconds.
 - Selected input parameters.
 - Exception type and stack frames.
 
 Execution-specific fields are included when execution metadata is
-available.
+available. Processing functions inherit the active runtime operation
+UUID4; execution-level functions and preparation records have a null
+operation_id. Multiple instrumented function calls may belong to the
+same configured processing operation. The log operation field names
+the instrumented function; the execution manifest holds the logical
+operation name.
 
 Exception messages and source-code contents are not automatically
 included in structured exception records.
@@ -206,10 +223,18 @@ Databricks SQL example:
 SELECT
     timestamp,
     level,
+    batch_id,
+    execution_id,
+    correlation_id,
+    operation_id,
     operation,
     status,
     duration_ms
-FROM json.`/Volumes/sandbox/operations/logs/20261214/*.jsonl`
+FROM read_files(
+    '/Volumes/sandbox/operations/logs/',
+    format => 'json',
+    recursiveFileLookup => true
+)
 ORDER BY timestamp;
 ```
 
@@ -258,3 +283,11 @@ scalability benchmarks.
 
 Persistent logging compatibility was verified for the tested
 Databricks compute environment.
+
+Additional verification on 28-Dec-2026 (core commit 180f116) confirmed
+shared batch and execution identifiers, runtime operation context, and
+SQL access to 43 persisted log records for the intentional manipulation
+failure. The successful read and failed SQL calls used their respective
+operation IDs; execution-level calls had null operation IDs. The
+recording of a failure can itself succeed (for example execution.failure),
+which must not be interpreted as a successful pipeline.

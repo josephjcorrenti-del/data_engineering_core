@@ -34,6 +34,31 @@ Delta is the current default catalog table format.
 
 Native Spark exceptions propagate to the caller.
 
+## Examples
+
+```python
+from data_engineering_core import write
+
+# Replace a dedicated development table only when intended.
+write.table(
+    dataframe,
+    "sandbox.silver.example_measurements_copy",
+    mode="overwrite",
+)
+# Requires the development example_exports volume to exist.
+# Spark writes a directory of part files, not necessarily one CSV.
+write.csv(
+    dataframe,
+    "/Volumes/sandbox/silver/example_exports/example_csv",
+    mode="error",
+    options={"header": True},
+)
+```
+
+Direct writes do not automatically audit. Native modes and options
+depend on the compute environment. See [Python API Reference](python-api.md)
+and [Databricks Usage](databricks.md).
+
 ## Location Resolution
 
 Configured file destinations are resolved against the
@@ -71,16 +96,30 @@ Native schema management options are supported.
 The core does not automatically enable overwriteSchema
 or mergeSchema.
 
-Configurable schema protection and actual Delta schema
-behavior require further implementation and verification.
+Initial schema protection uses native Delta schema enforcement.
+Explicit overwriteSchema and mergeSchema options remain available.
+Databricks verification of incompatible changes, unauthorized columns
+and explicitly authorized schema replacement is documented in
+Decision 023. Strict schema equality is not imposed by the core.
+
+## Operational Integration
+
+Configured writes participate in application logging, operational
+auditing and pipeline failure handling. Supported writes use Spark
+Observation for submitted metrics and correlated Delta history for
+committed metrics. Optional destination verification is independent.
+Audit failures propagate without automatic rollback of completed writes.
+Missing matching Delta history metadata means unavailable metrics, not
+zero rows. See [Operational Auditing](operational-auditing.md).
+
+Databricks verification on 28-Dec-2026 confirmed two Delta writes with
+five submitted and five committed records each, with audit records
+matched to the corresponding runtime operation identifiers.
 
 ## Remaining Integration
 
-- Configurable schema protection.
-- Application logging.
-- Operational auditing.
-- Error handling.
-- Databricks integration verification.
+- Expanded schema protection policies, write mode coverage and other
+  integration requirements identified in the development roadmap.
 
 ## Governing Decisions
 

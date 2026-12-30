@@ -175,9 +175,9 @@ Credentials shall never be committed to source control.
 - Logging configuration shall be controlled by the consuming
   application's entry point.
 - Logging timestamps shall use UTC.
-- Logging shall support execution and correlation identifiers,
-  pipeline identification, operation identification, execution
-  duration and exception information.
+- Logging shall support batch, execution, correlation and operation
+  identifiers, pipeline identification, execution duration and
+  exception information.
 - Operation durations shall be captured where applicable.
 - Exception logging shall include stack traces where available.
 - The core shall define logging schemas, filename conventions
@@ -330,6 +330,16 @@ Credentials shall never be committed to source control.
   designated configuration directories.
 - Configuration resolution shall not permit access to files
   outside the designated configuration directory.
+- Configuration-driven preparation shall keep project configuration
+  and configured directories within the resolved project root.
+  Pipeline configuration shall remain within its configured directory.
+- Configured SQL file paths shall remain within the project root.
+  Directory containment shall be checked after local path resolution,
+  including symbolic links. Caller-supplied absolute paths to project
+  or pipeline configuration remain permissible inside their respective
+  boundaries; JSON-configured relative paths remain relative.
+- Independent file readers and independent SQL file execution shall
+  remain available for explicit caller-supplied filesystem paths.
 - Explicit configuration values shall override applicable defaults.
 - Pipeline configuration shall not silently redirect processing
   to another execution environment.
@@ -633,11 +643,19 @@ tests, local Spark integration tests and Databricks integration.
 - Each pipeline shall have a defined pipeline name.
 - Each execution shall receive a unique execution identifier.
 - Execution identifiers shall use UUIDs.
-- Correlation identifiers shall associate related executions
-  and operations.
-- A correlation identifier may be supplied by the caller.
-- The execution identifier shall serve as the default
-  correlation identifier when none is supplied.
+- Batch identifiers shall associate related pipeline executions.
+- A batch identifier may be supplied by the caller; otherwise
+  a UUID4 shall be generated.
+- Correlation identifiers shall be optional caller-defined strings
+  and shall remain null when not supplied.
+- Each configured processing operation shall receive a unique
+  runtime UUID4 operation identifier.
+- Operation metadata shall include its logical name, processing
+  type, sequence and status.
+- Operation identifiers shall remain distinct from logical names.
+- The operation manifest shall identify configured operations in
+  execution order and distinguish successful, failed and
+  unexecuted operations.
 - Execution metadata shall identify the project, pipeline
   and selected environment.
 - Execution metadata shall include start time, completion time
@@ -654,7 +672,12 @@ tests, local Spark integration tests and Databricks integration.
 - Execution metadata shall be returned or otherwise made
   available to the consuming application.
 - Persistent execution metadata storage shall remain
-  project-controlled.
+  project-controlled through environment storage configuration.
+- Completed execution metadata shall use versioned JSON records,
+  stored individually by UTC start date and execution identifier.
+- Execution records shall use exclusive file creation.
+- Operational records shall reuse applicable batch, execution,
+  correlation and operation identifiers.
 - Pipeline identification shall support hierarchical,
   dot-separated logical namespaces.
 - Namespace organization shall be defined by the project
@@ -709,6 +732,21 @@ tests, local Spark integration tests and Databricks integration.
 - Failed execution shall not be reported as successful.
 - Execution metadata shall distinguish successful, failed
   and unexecuted operations.
+- Configuration preparation failures shall be represented as
+  failed executions when operational storage can be resolved.
+- Pipeline identity may be unavailable during preparation failures.
+- Failures in execution metadata initialization shall produce an
+  independent structured error incident when the explicitly selected
+  environment's validated error storage can be resolved.
+- The incident shall preserve known caller-supplied identifiers and
+  resolved project identity. Unavailable identifiers and execution
+  metadata shall remain null; no execution record shall be fabricated.
+- Initialization failure incidents shall use the existing error schema
+  and the filename uninitialized_<error_id>.json.
+- Failure to resolve storage, configure fallback logging or persist an
+  initialization incident shall not replace the original exception.
+- Completed operation audit records shall remain available after
+  subsequent processing failures.
 - Successful independent writes shall be preserved when
   subsequent operations fail.
 - Automatic rollback across independent destinations
@@ -778,7 +816,8 @@ The initial provenance implementation establishes:
 - Required source names.
 - Project-defined acquisition methods.
 - Incremental file checksum calculation using SHA-256 by default.
-- Optional association with existing execution metadata.
+- Optional association with existing execution metadata, including
+  applicable batch, execution, correlation and operation identifiers.
 - Independent provenance recording without Spark.
 - Explicit caller-controlled persistence, disabled by default.
 - Individual JSON records partitioned by UTC creation date.
@@ -795,8 +834,28 @@ tests and Databricks integration.
 
 ## 023 - Dataset Lifecycle and Persistence
 
-- Logical intermediate datasets shall be execution-scoped
-  by default.
+- New consuming pipelines shall use an explicit managed temporary
+  view scope covering processing and any subsequent consumption of
+  dependent lazy DataFrames.
+- Managed scopes shall use the supplied Spark session. They shall
+  create local temporary views without replacing existing views,
+  track only successful registrations and drop only those tracked
+  views in reverse registration order when leaving the scope.
+- Existing unscoped calls shall retain caller-managed Spark
+  createOrReplaceTempView behavior for compatibility. The core shall
+  not automatically drop views on return from pipeline.run because
+  dependent DataFrames may still require their names.
+- The managed scope shall neither force materialization or caching
+  nor persist intermediate data implicitly. Callers shall not
+  modify or replace owned view names while a managed scope is active.
+  Concurrent use of a shared Spark session is not isolated by the scope.
+- Cleanup shall be attempted on normal and exceptional exit. A cleanup
+  failure shall propagate after otherwise successful scope processing;
+  on processing failure, cleanup errors shall not replace the original
+  exception. Cleanup is outside the individual pipeline execution
+  metadata lifecycle and shall not retroactively change its status.
+- Nested managed scopes in the same execution context are not supported.
+  Use sequential scopes when reusing the same logical view names.
 - Intermediate dataset persistence shall require explicit
   configuration or a demonstrated processing requirement.
 - Named intermediate datasets shall remain available to
@@ -891,6 +950,16 @@ Strict schema equality is not imposed by the core.
 - Public interfaces shall be documented using language-native
   documentation conventions.
 - Python public interfaces shall use appropriate docstrings.
+- User documentation shall distinguish configuration-driven execution
+  from independent public functions and describe parameters, defaults,
+  returns, failure behavior, operational integration and known limits.
+- Configuration reference documentation shall identify property types,
+  required values, defaults, applicable scopes and precedence.
+- User guides shall be distinguished from contributor setup and
+  architecture/governance documentation. Examples shall use safe
+  development data and explain destructive persistence behavior.
+- Verification evidence shall distinguish implemented functionality,
+  tested platform behavior and outstanding requirements.
 - JSON shall remain standards-compliant without introducing
   nonstandard comment syntax.
 - Descriptive JSON properties may be used where supported
@@ -923,6 +992,11 @@ Strict schema equality is not imposed by the core.
 - Caller-provided DataFrames shall be supported.
 - Execution lifecycle management shall remain separate
   from individual processing operations.
+- Complete pipeline execution shall initialize execution metadata
+  before configuration preparation and track configured operations
+  after preparation succeeds.
+- Completed execution metadata shall be persisted when the
+  configured execution storage location can be resolved.
 - Successful execution shall make execution metadata
   and named datasets available to the caller.
 - Processing failures shall stop subsequent operations

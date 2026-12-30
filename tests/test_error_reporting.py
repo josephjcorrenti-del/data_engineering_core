@@ -69,7 +69,10 @@ class TestErrorRecord:
         assert UUID(record["error_id"])
         assert record["classification"] == "technical"
         assert record["operation"] == "manipulate.sql"
-        assert record["execution"] == metadata
+        assert record["execution"] == {
+            **metadata,
+            "operation_id": None,
+        }
         assert record["exception"]["type"] == "RuntimeError"
         assert record["exception"]["stack_trace"]
 
@@ -183,7 +186,10 @@ class TestPersistence:
     def test_report_without_storage(self, metadata):
         record = error_reporting.report({}, metadata)
 
-        assert record["execution"] == metadata
+        assert record["execution"] == {
+            **metadata,
+            "operation_id": None,
+        }
 
     def test_invalid_json_does_not_create_file(
         self, config, metadata

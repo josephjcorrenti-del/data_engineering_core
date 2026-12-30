@@ -233,11 +233,32 @@ def _execution_context(
             "project",
             "pipeline",
             "environment",
-            "execution_id",
+            "batch_id",
             "correlation_id",
+            "execution_id",
+            "operation_id",
         )
         if name in metadata
     }
+
+
+@contextmanager
+def operation_context(operation_id: str):
+    """Associate application logs with a processing operation."""
+    state = _state.get()
+
+    if state is None:
+        yield
+        return
+
+    context = state["context"]
+    previous = context.get("operation_id")
+    context["operation_id"] = operation_id
+
+    try:
+        yield
+    finally:
+        context["operation_id"] = previous
 
 
 @contextmanager
@@ -296,7 +317,10 @@ def configure(
     settings = config.get("logging", {})
 
     metadata = metadata or {
+        "batch_id": str(uuid4()),
+        "correlation_id": None,
         "execution_id": str(uuid4()),
+        "operation_id": None,
         "start_time": datetime.now(UTC).isoformat(),
     }
 

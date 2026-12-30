@@ -28,14 +28,15 @@
 
 ### Development Standards
 
-- [ ] Establish cross-platform continuous integration.
+- [x] Establish cross-platform continuous integration.
+  - Matrix defined in .github/workflows/ci.yml; OS verification below.
   - [x] Standardize source encoding and line endings.
   - [x] Verify Linux compatibility.
-  - [ ] Verify Windows compatibility.
-  - [ ] Verify macOS compatibility.
+  - [x] Verify Windows compatibility.
+  - [x] Verify macOS compatibility.
 - [x] Establish standard source file header templates.
 - [x] Apply commenting standards to existing source files.
-- [ ] Document cross-platform development setup.
+- [x] Document cross-platform development setup.
 
 ### Configuration and Environment
 
@@ -55,6 +56,9 @@
 - [x] Establish pipeline identification.
 - [x] Generate execution identifiers.
 - [x] Establish correlation identifiers.
+- [x] Establish batch identifiers.
+- [x] Generate runtime operation identifiers.
+- [x] Establish ordered operation manifests.
 - [x] Establish UTC execution timestamps.
 - [x] Capture core package version.
 - [x] Support optional Git commit identifiers.
@@ -92,9 +96,13 @@
 - [x] Preserve original exceptions.
 - [x] Handle secondary error reporting failures.
 - [x] Verify error handling through automated tests.
-- [ ] Support structured error persistence for failures before
+- [x] Support structured error persistence for failures before
   execution metadata initialization, where storage can be resolved.
-- [ ] Track successful, failed and unexecuted processing operations.
+  - [x] Implement independent initialization failure incident reporting.
+  - [x] Verify initialization failure reporting and regression behavior
+    through focused local automated tests (11 passed).
+  - [x] Verify initialization failure incident persistence in Databricks.
+- [x] Track successful, failed and unexecuted processing operations.
 
 ### Operational Auditing
 
@@ -177,59 +185,94 @@
 - [x] Define initial pipeline execution interface.
 - [x] Coordinate reading, manipulation and writing.
 - [x] Support independent processing stages.
-- [ ] Establish execution logging.
+- [x] Establish execution logging.
 - [x] Establish execution status tracking.
-- [ ] Establish execution metadata reporting.
+- [x] Establish execution metadata reporting.
+- [x] Verify persistent execution metadata in Databricks.
+- [x] Verify preparation failure execution metadata.
+- [x] Verify SQL joins between execution operations and audit records.
 - [x] Establish failure propagation.
-- [ ] Establish temporary dataset lifecycle.
-- [ ] Verify JSON-driven pipeline execution.
+- [x] Establish and verify temporary dataset lifecycle.
+  - [x] Implement explicit managed view scope and collision protection.
+  - [x] Verify managed view lifecycle through isolated unit tests (14 passed).
+  - [x] Verify successful and failed scoped pipeline execution in local Spark.
+  - [x] Verify scope behavior and dependent DataFrame usage in Databricks.
+- [x] Verify JSON-driven pipeline execution.
 - [x] Verify pipeline execution through automated tests.
 
 ### Integration and Distribution
 
-- [ ] Verify execution in Databricks.
-- [ ] Verify native Spark parameter and option handling.
-- [ ] Verify independent read execution.
-- [ ] Verify read-to-write execution.
-- [ ] Verify operational logging.
-- [ ] Verify audit metric accuracy.
-- [ ] Verify audit failure behavior.
-- [ ] Verify error reporting.
-- [ ] Verify source provenance functionality.
-- [ ] Package core for consumption by a domain project.
-- [ ] Verify consumption by pigeon_research.
-- [ ] Verify initial Bronze ingestion in pigeon_research.
+- [x] Verify execution in Databricks.
+- [x] Verify native Spark parameter and option handling.
+- [x] Verify independent read execution.
+- [x] Verify read-to-write execution.
+- [x] Verify operational logging.
+- [x] Verify audit metric accuracy.
+- [x] Verify audit failure behavior.
+- [x] Verify error reporting.
+- [x] Verify source provenance functionality.
+- [x] Package core for consumption by a domain project.
+- [x] Verify consumption by pigeon_research.
+- [x] Verify Bronze ingestion using pigeon_research integration fixtures.
+- [x] Transfer real-source Bronze ingestion acceptance to
+  pigeon_research Phase 1. Real-source verification remains pending
+  in the consuming project's roadmap.
+
+### User Documentation
+
+- [x] Establish a user-oriented documentation index.
+- [x] Establish Getting Started documentation.
+- [x] Document a configuration-driven pipeline example.
+- [x] Document configuration scopes, properties, defaults and precedence.
+- [x] Document public Python interfaces and independent processing.
+- [x] Document application logging and execution metadata.
+- [x] Document operational auditing and control totals.
+- [x] Document error reporting and source provenance.
+- [x] Document Databricks installation, execution and observed limitations.
+- [x] Document troubleshooting guidance.
+- [x] Verify the documented tutorial end to end in Databricks on the
+  intended distributed core revision.
 
 ### Developer Onboarding
 
-- [ ] Reconcile temporary and permanent architectural decisions.
-- [ ] Review documentation against implemented functionality.
-- [ ] Establish Getting Started documentation.
-- [ ] Document cross-platform development setup.
-- [ ] Document Databricks installation and execution.
-- [ ] Document a working configuration-driven pipeline.
-- [ ] Update README and documentation navigation.
+- [x] Reconcile outstanding architectural decisions and implementation gaps.
+  - [x] Review Phase 1 decisions, implementation and remaining roadmap.
+  - [x] Enforce configured local path boundaries under Decision 014 and
+    verify with focused automated tests (15 passed on Linux).
+  - [x] Verify full regression tests and Databricks configuration path
+    containment on the updated revision.
+- [x] Review user documentation against implemented functionality.
+- [x] Document contributor setup, testing, packaging and distribution.
+- [x] Update README and documentation navigation.
 
 ## Phase 2 - Core Expansion
 
 ### Pipeline Expansion
 
-- [ ] Support multiple input datasets.
-- [ ] Support multiple output datasets.
-- [ ] Coordinate reading, manipulation and writing.
-- [ ] Support manipulation without persistence.
-- [ ] Support SQL-generated datasets without input reads.
-- [ ] Support writing caller-provided datasets.
-- [ ] Support configurable native write modes.
+Initial support is already implemented in Phase 1. Checked items below
+record implementation, not complete Databricks verification of expanded
+scenarios. The remaining verification items are retained.
+
+- [x] Support multiple input datasets.
+- [x] Support multiple output datasets.
+- [x] Coordinate reading, manipulation and writing.
+- [x] Support manipulation without persistence.
+- [x] Support SQL-generated datasets without input reads.
+- [x] Support writing caller-provided datasets.
+- [x] Support configurable native write modes.
 - [ ] Verify partial failure behavior.
 - [ ] Verify expanded pipeline execution through automated tests.
 
 ### Audit Expansion
 
-- [ ] Support configurable SQL audit expressions.
-- [ ] Support multiple metrics within a single aggregation.
-- [ ] Distinguish submitted and actual written record counts.
-- [ ] Support configurable destination verification.
+Initial configured aggregation, submitted/committed counts and optional
+destination verification are implemented. Native/runtime limitations and
+expanded verification remain open.
+
+- [x] Support configurable SQL audit expressions.
+- [x] Support multiple metrics within a single aggregation.
+- [x] Distinguish submitted and actual written record counts.
+- [x] Support configurable destination verification.
 - [ ] Verify audit metric precision.
 - [ ] Verify audit behavior across supported write modes.
 - [ ] Verify audit collection performance.

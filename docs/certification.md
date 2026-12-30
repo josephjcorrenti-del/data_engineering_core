@@ -38,4 +38,10 @@ Certification is optional.
 
 ## Progress
 
-No certification-specific exercises completed.
+Practical project experience includes configuration-driven Spark SQL
+processing, managed Delta persistence, Unity Catalog volumes, Bronze-to-
+Silver integration, operational auditing, execution metadata, logging,
+error handling and SQL operational reconciliation.
+
+No certification-specific exercises or formal mapping to current exam
+objectives have been completed.

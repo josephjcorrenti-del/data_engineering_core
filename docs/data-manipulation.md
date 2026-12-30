@@ -27,6 +27,25 @@ the project repository.
 
 Native exceptions propagate to the caller.
 
+## Examples
+
+```python
+from data_engineering_core import manipulate, read, view
+
+df = read.table(spark, "sandbox.silver.example_measurements")
+view.register(df, "measurements")
+result = manipulate.sql(
+    spark, "SELECT SUM(amount) AS total_amount FROM measurements"
+)
+result.show()
+```
+
+sql_file(spark, path) reads the SQL text and passes it to Spark.
+An unscoped registration can replace a session view of the same name.
+Inside a managed scope, registration rejects existing names instead.
+Do not drop any view before all dependent lazy DataFrames are consumed.
+Direct calls do not automatically audit. See [Python API Reference](python-api.md).
+
 ## Named Datasets
 
 Spark DataFrames are the standard processing objects.
@@ -61,27 +80,54 @@ A failed operation stops subsequent processing.
 
 ## Execution Behavior
 
-The manipulation module does not automatically persist,
-cache, repartition or count intermediate datasets.
+The manipulation module does not automatically persist, cache or
+repartition intermediate datasets. When auditing is enabled, configured
+named manipulation results are measured using explicit aggregation,
+including the default record count.
 
 Spark retains responsibility for SQL interpretation,
 execution planning and lazy evaluation.
 
 Temporary views belong to the Spark session.
 
-Execution-scoped view management and cleanup will be
-addressed through pipeline execution.
+For managed temporary view cleanup, enclose both processing and
+dependent DataFrame actions in view.scope(spark). SQL statements remain
+native; the scope tracks only views registered through view.register
+(including core's configured stages). Views created by arbitrary native
+SQL or direct Spark calls are not tracked. The caller owns those.
+
+```python
+from data_engineering_core import manipulate, view
+
+with view.scope(spark):
+    view.register(spark.range(5), "scope_example_measurements")
+    result = manipulate.sql(
+        spark, "SELECT COUNT(*) AS n FROM scope_example_measurements"
+    )
+    result.show()
+```
+
+This example requires the logical name to be unused in the session.
+See [Pipeline Execution](pipeline-execution.md).
 
 Caller-supplied DataFrames must be registered as views
 before SQL statements can reference them.
 
+## Operational Integration
+
+Configured SQL steps participate in application logging, operational
+auditing and pipeline failure handling, with runtime operation
+identifiers when called within a tracked execution. Databricks verified
+SQL manipulation, audit persistence and failure association on
+28-Dec-2026.
+
 ## Remaining Integration
 
-- Application logging.
-- Operational auditing.
-- Error handling.
-- Temporary view lifecycle management.
-- Databricks integration verification.
+Managed temporary view scope behavior was verified in local Spark
+and Databricks on 29-Dec-2026.
+
+- Outstanding sequential and expanded integration checks in the
+  development roadmap.
 
 ## Governing Decisions
 

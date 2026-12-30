@@ -44,6 +44,31 @@ Shared location resolution is provided by location.py.
 
 Direct reader calls accept physical locations.
 
+## Examples
+
+```python
+from data_engineering_core import read
+
+df = read.csv(
+    spark,
+    "/Volumes/sandbox/bronze/source_files/example.csv",
+    options={"header": True, "inferSchema": False},
+)
+typed = read.csv(
+    spark,
+    "/Volumes/sandbox/bronze/source_files/example.csv",
+    schema="id INT, name STRING, amount INT",
+    options={"header": True},
+)
+table = read.table(spark, "sandbox.silver.example_measurements")
+```
+
+Direct reads return Spark DataFrames; use native actions to inspect them.
+Native exceptions may be deferred until an action. Direct readers do
+not automatically create execution or audit records.
+
+See [Python API Reference](python-api.md).
+
 ## Configured Inputs
 
 read.inputs consumes resolved pipeline configuration.
@@ -56,13 +81,23 @@ The function returns a dictionary of named DataFrames.
 Omitted or empty input definitions return an empty
 dictionary.
 
+## Operational Integration
+
+Configured reads participate in application logging, operational
+auditing and pipeline failure handling. With auditing enabled,
+record counts and configured aggregates are collected, and persistence
+is optional. Pipeline processing associates the read with its runtime
+operation identifier. Bronze CSV and Silver catalog reads were verified
+in Databricks on 28-Dec-2026.
+
 ## Remaining Integration
 
-- Application logging.
-- Operational auditing.
-- Error handling.
-- Execution-scoped temporary view lifecycle.
-- Databricks integration verification.
+Managed temporary view scope behavior was verified in local Spark
+and Databricks on 29-Dec-2026.
+
+Independent CSV parameter/option and catalog read verification passed
+in Databricks on 28-Dec-2026. See [Databricks Usage](databricks.md).
+Broader native parameter coverage remains incremental.
 
 Expanded native Spark method support and explicit
 cross-environment access are tracked in the backlog.
@@ -84,5 +119,8 @@ This interface is shared with SQL manipulation.
 Direct reader functions return DataFrames without
 automatically registering temporary views.
 
-Temporary view lifecycle management is coordinated
-through pipeline execution.
+Use `with view.scope(spark):` around configured processing and any
+subsequent DataFrame actions to manage view cleanup. Direct readers
+return DataFrames without registering views. Configured read inputs
+register names through the current scope; unscoped registration remains
+caller-managed. See [Pipeline Execution](pipeline-execution.md).

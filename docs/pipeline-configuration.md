@@ -227,8 +227,24 @@ native SQL expressions.
 - Audit collection favors native Spark and Delta metrics.
 - Audit failures fail execution by default.
 - Auditing remains independent of logging and data quality.
-- Temporary execution-level overrides are supported by
-  the contract.
+- Temporary execution-level overrides are supported through the
+  audit_override argument of pipeline.prepare and pipeline.run.
+  For example, {"enabled": true, "persistent": true} enables persisted
+  audit records for a run without modifying source-controlled JSON.
+
+## Execution Identification
+
+The runtime accepts optional batch_id and correlation_id values through
+pipeline.run. These are execution arguments, not new pipeline JSON
+properties. A configured input or output key supplies the logical
+operation name; a manipulation uses its result name or SQL path if
+unnamed. Each operation receives a separate runtime UUID4.
+
+See [Execution Metadata](execution-metadata.md).
+
+For a complete property/type/default table see
+[Configuration Reference](configuration-reference.md). For audit record
+semantics and examples see [Operational Auditing](operational-auditing.md).
 
 ## Implementation Scope
 

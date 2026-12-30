@@ -20,7 +20,12 @@ From highest to lowest priority:
 6. Native Spark behavior.
 
 Explicit execution-level audit overrides take precedence
-over configured audit settings.
+over configured audit settings. Within each project, environment and
+pipeline level, read/write defaults (including applicable format-specific
+defaults) override that level's common audit settings. The explicit
+operation audit and execution override are applied last. Logging is
+resolved at core/project/environment/pipeline levels only. See
+[Configuration Reference](configuration-reference.md).
 
 ## Merge Rules
 

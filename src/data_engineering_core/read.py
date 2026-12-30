@@ -8,6 +8,7 @@
 
 """Public interface for reusable read operations."""
 
+from data_engineering_core import execution
 from data_engineering_core.application_logging import instrument
 
 import json as _json
@@ -91,50 +92,54 @@ def inputs(
     audit_records: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Read configured inputs and register named temporary views."""
+    view.validate_session(spark)
     environment = configuration["environment"]
     datasets = {}
 
-    for name, definition in configuration["pipeline"].get("in", {}).items():
-        parameters = {
-            key: value
-            for key, value in definition.items()
-            if key not in ("type", "location", "audit")
-        }
+    for index, (name, definition) in enumerate(
+        configuration["pipeline"].get("in", {}).items()
+    ):
+        with execution.operation(metadata, "read", index):
+            parameters = {
+                key: value
+                for key, value in definition.items()
+                if key not in ("type", "location", "audit")
+            }
 
-        if definition["type"] == "file":
-            path = location.file(
-                environment["storage_root"],
-                definition["location"],
-            )
-            dataframe = file(spark, path, **parameters)
+            if definition["type"] == "file":
+                path = location.file(
+                    environment["storage_root"],
+                    definition["location"],
+                )
+                dataframe = file(spark, path, **parameters)
 
-        else:
-            table_name = location.table(
-                environment["catalog"],
-                definition["location"],
-            )
-            dataframe = table(spark, table_name, **parameters)
+            else:
+                table_name = location.table(
+                    environment["catalog"],
+                    definition["location"],
+                )
+                dataframe = table(spark, table_name, **parameters)
 
-        settings = definition.get("audit", {})
+            settings = definition.get("audit", {})
 
-        if metadata is not None and settings.get("enabled"):
-            metrics = audit.aggregate(dataframe, settings)
+            if metadata is not None and settings.get("enabled"):
+                metrics = audit.aggregate(dataframe, settings)
 
-            record = audit.record(
-                configuration,
-                metadata,
-                settings,
-                "read",
-                name,
-                path if definition["type"] == "file" else table_name,
-                metrics,
-            )
+                record = audit.record(
+                    configuration,
+                    metadata,
+                    settings,
+                    "read",
+                    name,
+                    path if definition["type"] == "file" else table_name,
+                    metrics,
+                )
 
-            if audit_records is not None:
-                audit_records.append(record)
+                if audit_records is not None:
+                    audit_records.append(record)
 
-        view.register(dataframe, name)
-        datasets[name] = dataframe
+            view.register(dataframe, name)
+            datasets[name] = dataframe
 
     return datasets
 

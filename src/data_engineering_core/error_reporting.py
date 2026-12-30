@@ -81,7 +81,21 @@ def create(
         "classification": classification,
         "operation": operation,
         "message": message,
-        "execution": dict(metadata),
+        "execution": {
+            **{
+                name: value
+                for name, value in metadata.items()
+                if name != "operations"
+            },
+            "operation_id": next(
+                (
+                    item["operation_id"]
+                    for item in metadata.get("operations", [])
+                    if item["status"] == "failed"
+                ),
+                metadata.get("operation_id"),
+            ),
+        },
         "exception": (
             exception_details(error)
             if error is not None
@@ -109,6 +123,9 @@ def error_path(
     ).astimezone(UTC).strftime("%Y%m%d")
 
     execution_id = record["execution"]["execution_id"]
+    # An initialization failure has no established execution identifier.
+    if execution_id is None:
+        execution_id = "uninitialized"
     error_id = record["error_id"]
 
     return (
